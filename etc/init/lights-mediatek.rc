@@ -1,0 +1,8 @@
+on early-boot
+    chmod 0777 /sys/module/leds_breath/parameters/rpmsg_txn
+
+service vendor.light-default /vendor/bin/hw/android.hardware.lights-service.mediatek
+    class hal
+    user system
+    group system
+    shutdown critical

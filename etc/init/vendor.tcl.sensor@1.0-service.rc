@@ -1,0 +1,6 @@
+service tcl_sensor_hidl_service /vendor/bin/hw/vendor.tcl.sensor@1.0-service
+    class hal
+    user root
+    group system root
+    capabilities SYS_NICE
+    oneshot

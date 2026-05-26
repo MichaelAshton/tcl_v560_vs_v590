@@ -1,0 +1,27 @@
+on post-fs-data
+
+    # Create the directories used by the Wireless subsystem
+    mkdir /data/vendor/misc 0770 wifi wifi
+    mkdir /data/vendor/misc/wifi 0770 wifi wifi
+    mkdir /data/vendor/misc/wifi/sockets 0770 wifi wifi
+    mkdir /data/vendor/misc/dhcp 0770 dhcp system
+    mkdir /data/vendor/wifi/wpa 0770 wifi wifi
+    setprop ro.vendor.wifi.sap.interface ap0
+
+service wpa_supplicant /vendor/bin/hw/wpa_supplicant \
+    -O/data/vendor/wifi/wpa/sockets -dd \
+    -g@android:wpa_wlan0
+    #   we will start as root and wpa_supplicant will switch to user wifi
+    #   after setting up the capabilities required for WEXT
+    #   user wifi
+    #   group wifi inet keystore
+    interface android.hardware.wifi.supplicant@1.0::ISupplicant default
+    interface android.hardware.wifi.supplicant@1.1::ISupplicant default
+    interface android.hardware.wifi.supplicant@1.2::ISupplicant default
+    interface android.hardware.wifi.supplicant@1.3::ISupplicant default
+    interface android.hardware.wifi.supplicant@1.4::ISupplicant default
+    interface vendor.tcl.hardware.wifi.supplicant@1.0::ITclSupplicant default
+    class main
+    socket wpa_wlan0 dgram 660 wifi wifi
+    disabled
+    oneshot

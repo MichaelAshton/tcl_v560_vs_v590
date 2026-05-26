@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Default Primary Audio HAL Module Audio Policy Configuration include flie -->
+
+<!-- MVS BLE Remote HAL -->
+
+  <module name="mvs" halVersion="2.0">
+
+     <attachedDevices>
+
+      <item>TV Remote Mic</item>
+
+    </attachedDevices>
+
+    <mixPorts>
+
+      <mixPort name="tv-remote input" role="sink">
+
+        <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
+
+             samplingRates="16000"
+
+             channelMasks="AUDIO_CHANNEL_IN_MONO"/>
+
+      </mixPort>
+
+    </mixPorts>
+
+    <devicePorts>
+
+      <devicePort tagName="TV Remote Mic" type="AUDIO_DEVICE_IN_BLUETOOTH_BLE" role="source">
+
+        <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
+
+             samplingRates="16000"
+
+             channelMasks="AUDIO_CHANNEL_IN_MONO"/>
+
+      </devicePort>
+
+    </devicePorts>
+
+    <routes>
+
+      <route type="mix" sink="tv-remote input"
+
+           sources="TV Remote Mic"/>
+
+    </routes>
+
+  </module>

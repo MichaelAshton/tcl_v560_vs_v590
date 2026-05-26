@@ -1,0 +1,120 @@
+#copyright (C),2014-2020,Tcl Comm Corp., Ltd
+# VENDOR_EDIT,All rights reserved.
+#
+# FILE:-
+# Description:tclinit.rc
+#    Define the tcl init service by init
+import /vendor/etc/init/hw/init.tcl.amati8k.rc
+
+on boot
+    # ifdef VENDOR_EDIT
+    # lei6.yao@tcl.com, 2023/01/12, Add for kfault
+    chown system system /dev/block/by-name/tcllog
+    mount kfault kfault /sys/fs/kfault setuid=1000,setgid=1000
+    chown system system /sys/fs/kfault/
+    chown system system /sys/fs/kfault/ctrl
+    chown system system /sys/fs/kfault/kfault_tmp/
+    restorecon -r -v /sys/fs/kfault/
+    # endif /* VENDOR_EDIT */
+
+# ifdef VENDOR_EDIT
+# lei6.yao@tcl.com, 2023/02/03, add for kfault kernel init timeout
+on early-init
+    write /proc/kfaultfs_uboot stopwdg
+
+# endif /* VENDOR_EDIT */
+service motionclient /system/xbin/motionclient
+    class core
+    user root
+    group root
+    oneshot
+    seclabel u:r:tmmgr:s0
+
+service tcl_sitatvservice /vendor/bin/sh /vendor/tvos/bin/run.sh
+    class core
+    user root
+    group root system media_rw audio wifi readproc drmrpc everybody graphics
+    oneshot
+    seclabel u:r:tcl_sitatvservice:s0
+
+# ifdef VENDOR_EDIT
+# ruituan.zhou@tcl.com, 2023/01/14, add kdump service
+on property:persist.tcl.kdump.enable=1
+    setprop persist.tcl.crashkernel.config 1
+    exec /vendor/bin/kdump_set_bootargs 64M@768M
+
+on property:persist.tcl.kdump.enable=0
+    setprop persist.tcl.crashkernel.config 0
+    exec /vendor/bin/kdump_set_bootargs 0M
+
+on property:persist.tcl.kdump.enable=1 && property:persist.tcl.crashkernel.config=1
+    start tcl_kdump_loader
+
+# set_kdump service
+service tcl_kdump_loader /vendor/bin/sh /vendor/bin/set_kdump.sh
+    oneshot
+    disabled
+    seclabel u:r:kdump_set_bootargs:s0
+# endif /* VENDOR_EDIT */
+
+# ifdef VENDOR_EDIT
+# huan22.wang@tcl.com 2022/08/30, add for gmc
+on boot
+    chmod 664 /proc/gmc/device0/compress
+    chmod 664 /proc/gmc/device0/decompress
+    chown system system /proc/gmc/device0/compress
+    chown system system /proc/gmc/device0/decompress
+# endif /* VENDOR_EDIT */
+
+# ifdef VENDOR_EDIT
+# ex_yang.he@tcl.com, 2023/02/28, create /data/vendor/tcl
+on post-fs-data
+    mkdir /data/vendor/tcl 0770 root system
+    mkdir /data/vendor/tcl/EstickerRes 0770 system system
+    mkdir /data/vendor/tcl/EstickerRes/TCL 0770 system system
+
+# endif /* VENDOR_EDIT */
+
+# ifdef VENDOR_EDIT
+# weikai.song@tcl.com, 2023/02/15, for cold speed optimization.
+on boot
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor performance
+
+on property:sys.boot_completed=1
+    write /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor conservative
+    # ifdef VENDOR_EDIT
+    # hongsheng2.yu@tcl.com 2023/05/08, modify kswpad watermark
+    write /proc/sys/vm/watermark_scale_factor 100
+    write /proc/sys/vm/swappiness 100
+    # endif /* VENDOR_EDIT */
+# endif /* VENDOR_EDIT */
+
+# ifdef VENDOR_EDIT
+# qiyx@tcl.com,2023/04/12,for P mode MGK key state
+on property:odm.tcl.factory.pmode=1 && property:odm.tcl.factory.halready=1
+    chmod 0644 /mnt/vendor/certificate/netflix50/ESNID
+    chown root system /mnt/vendor/certificate/netflix50/ESNID
+	start testida
+# endif /* VENDOR_EDIT */
+
+# ifdef VENDOR_EDIT
+# guangjian.guo@tcl.com, 2023/10/09, add for CTS IDAttest
+on property:ro.serialno=*
+    setprop odm.tcl.factory.serialno ${ro.serialno}
+	
+service testida /vendor/bin/IDAttestationProvision
+    class main
+    user root
+    group root system  everybody
+    disabled
+    oneshot
+    seclabel u:r:tcl_idatest_service_default:s0
+
+
+# endif /* VENDOR_EDIT */
+
+# ifdef VENDOR_EDIT
+# zhipeng5.wei@tcl.com. 2023/10/19, add for texfat
+on property:ro.odm.tcl.texfat_support=true
+    insmod /vendor/lib/modules/texfat.ko
+# endif /* VENDOR_EDIT */

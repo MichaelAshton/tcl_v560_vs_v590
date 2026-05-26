@@ -1,0 +1,197 @@
+{
+  "device": [
+    {
+      "Name": "mt76x8",
+      "ProductId": "0x0e8d:0x7668",
+      "Wifi": [
+        {
+          "DriverNum": 2,
+          "DriverInfo": [
+            {
+              "name": "wlan_mt76x8_usb_prealloc",
+              "path": "wlan_mt76x8_usb_prealloc.ko",
+              "arg": "",
+              "unload": 0
+            },
+            {
+              "name": "wlan_mt76x8_usb",
+              "path": "wlan_mt76x8_usb.ko",
+              "arg": "",
+              "unload": 1
+            }
+          ],
+          "VendorHal": "libwifi-hal-mt66xx.so",
+          "ExtraHal": "lib_driver_cmd_mtk"
+        }
+      ],
+      "Bluetooth": [
+        {
+          "DriverNum": 1,
+          "DriverInfo": [
+            {
+              "name": "btmtk_usb_mt76x8",
+              "path": "btmtk_usb_mt76x8.ko",
+              "arg": "",
+              "unload": 0
+            }
+          ],
+          "VendorHal": "libbt-vendor-mtk76xx.so",
+          "ExtraHal": "libbluetooth.so"
+        }
+      ]
+    },
+    {
+      "Name": "mt76x3",
+      "ProductId": "0x0e8d:0x7663",
+      "Wifi": [
+        {
+          "DriverNum": 2,
+          "DriverInfo": [
+            {
+              "name": "wlan_mt76x3_usb_prealloc",
+              "path": "wlan_mt76x3_usb_prealloc.ko",
+              "arg": "",
+              "unload": 0
+            },
+            {
+              "name": "wlan_mt76x3_usb",
+              "path": "wlan_mt76x3_usb.ko",
+              "arg": "",
+              "unload": 1
+            }
+          ],
+          "VendorHal": "libwifi-hal-mt66xx.so",
+          "ExtraHal": "lib_driver_cmd_mtk"
+        }
+      ],
+      "Bluetooth": [
+        {
+          "DriverNum": 1,
+          "DriverInfo": [
+            {
+              "name": "btmtk_usb_7663",
+              "path": "btmtk_usb_7663.ko",
+              "arg": "",
+              "unload": 0
+            }
+          ],
+          "VendorHal": "libbt-vendor-mtk76xx.so",
+          "ExtraHal": "libbluetooth.so"
+        }
+      ]
+    },
+    {
+      "Name": "mt79x1",
+      "ProductId": "0x0e8d:0x7961",
+      "Wifi": [
+        {
+          "DriverNum": 2,
+          "DriverInfo": [
+            {
+              "name": "wlan_mt79x1_usb_prealloc",
+              "path": "wlan_mt79x1_usb_prealloc.ko",
+              "arg": "",
+              "unload": 0
+            },
+            {
+              "name": "wlan_mt79x1_usb",
+              "path": "wlan_mt79x1_usb.ko",
+              "arg": "",
+              "unload": 1
+            }
+          ],
+          "VendorHal": "libwifi-hal-mt66xx.so",
+          "ExtraHal": "lib_driver_cmd_mtk"
+        }
+      ],
+      "Bluetooth": [
+        {
+          "DriverNum": 1,
+          "DriverInfo": [
+            {
+              "name": "btmtk_usb_mt79x1",
+              "path": "btmtk_usb_mt79x1.ko",
+              "arg": "",
+              "unload": 0
+            }
+          ],
+          "VendorHal": "libbt-vendor-mtk76xx.so",
+          "ExtraHal": "libbluetooth.so"
+        }
+      ]
+   },
+   {
+      "Name": "rtl88x2cu",
+      "ProductId": "0x0bda:0xc82e",
+      "Wifi": [
+        {
+          "DriverNum": 1,
+          "DriverInfo": [
+            {
+              "name": "88x2cu",
+              "path": "88x2cu.ko",
+              "arg": "ifname=wlan0 if2name=p2p0",
+              "unload": 1
+            }
+          ],
+          "VendorHal": "libwifi-hal-rtk.so",
+          "ExtraHal": "lib_driver_cmd_rtk"
+        }
+      ],
+      "Bluetooth": [
+        {
+          "DriverNum": 1,
+          "DriverInfo": [
+            {
+              "name": "btrtk",
+              "path": "btrtk.ko",
+              "arg": "",
+              "unload": 0
+            }
+          ],
+          "VendorHal": "libbt-vendor-rtk.so",
+          "ExtraHal": "lib_driver_cmd_rtk"
+        }
+      ]
+    },
+    {
+      "Name": "rt8761aw",
+      "ProductId": "0x0bda:0x818c",
+      "Bluetooth": [
+        {
+          "DriverNum": 1,
+          "DriverInfo": [
+            {
+              "name": "btmtk",
+              "path": "btmtk.ko",
+              "arg": "",
+              "unload": 0
+            }
+          ],
+          "VendorHal": "libbt-vendor-rtk.so",
+          "ExtraHal": "lib_driver_cmd_rtk"
+        }
+      ]
+    },
+    {
+      "Name": "rtl8192fu",
+      "ProductId": "0x0bda:0x818c",
+      "Wifi": [
+        {
+          "DriverNum": 1,
+          "DriverInfo": [
+            {
+              "name": "88x2cu",
+              "path": "88x2cu.ko",
+              "arg": "ifname=wlan0 if2name=p2p0",
+              "unload": 1
+            }
+          ],
+          "VendorHal": "libwifi-hal-rtk.so",
+          "ExtraHal": "lib_driver_cmd_rtk"
+        }
+      ]
+    }
+  ]
+}
+

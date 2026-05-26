@@ -1,0 +1,5 @@
+service tcl_bootreason_service /vendor/bin/hw/vendor.tcl.bootreason@1.0-service
+    class hal
+    user system
+    group system
+    capabilities SYS_NICE

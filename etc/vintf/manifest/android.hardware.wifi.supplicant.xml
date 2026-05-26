@@ -1,0 +1,24 @@
+<manifest version="1.0" type="device">
+    <hal format="hidl">
+        <name>android.hardware.wifi.supplicant</name>
+        <transport>hwbinder</transport>
+        <version>1.4</version>
+        <interface>
+            <name>ISupplicant</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <!-- ifdef VENDOR_EDIT -->
+    <!--[BEGIN] bo64.yang@tcl.com,2024.6.22,[LJWDX2-647],TCL_WIFI_Dynamic_Feature -->
+    <hal format="hidl">
+        <name>vendor.tcl.hardware.wifi.supplicant</name>
+        <transport>hwbinder</transport>
+        <version>1.0</version>
+        <interface>
+            <name>ITclSupplicant</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <!--[END] bo64.yang@tcl.com,2024.6.22,[LJWDX2-647] -->
+    <!--#endif  VENDOR_EDIT -->
+</manifest>

@@ -1,0 +1,5 @@
+service ipel_engine_service /vendor/bin/hw/vendor.ipel.engine@1.0-service
+    class hal
+    user system
+    group system readproc
+    capabilities SYS_NICE

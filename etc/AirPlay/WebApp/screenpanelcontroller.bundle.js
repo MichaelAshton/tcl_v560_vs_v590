@@ -1,0 +1,1 @@
+"use strict";exports.id=402,exports.ids=[402],exports.modules={9709:(e,s,t)=>{t.r(s),t.d(s,{default:()=>r});var n=t(8241);const r=class{constructor(){this.screenPanel=new n.aL}getPanel(){return this.screenPanel}active(){this.screenPanel&&this.screenPanel.active&&this.screenPanel.active()}reset(){this.screenPanel&&this.screenPanel.reset&&this.screenPanel.reset()}}}};

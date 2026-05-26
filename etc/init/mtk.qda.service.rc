@@ -1,0 +1,11 @@
+on post-fs-data
+    mkdir /mnt/vendor/persist/qda 0770 vendor_qda vendor_qda
+    mkdir /mnt/vendor/tmp/qda 0770 vendor_qda vendor_qda
+
+service mtk.qda.service /vendor/bin/QDAService
+    class hal
+    user  vendor_qda
+    group drmrpc inet net_raw system
+    ioprio rt 4
+    capabilities NET_RAW
+    writepid /dev/cpuset/foreground/tasks

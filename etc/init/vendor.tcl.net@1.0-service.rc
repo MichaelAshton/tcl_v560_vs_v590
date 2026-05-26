@@ -1,0 +1,11 @@
+service tcl_net_hidl_service /vendor/bin/hw/vendor.tcl.net@1.0-service
+    class hal
+    user system
+    group system
+    capabilities SYS_NICE
+
+on property:wlan.driver.status=ok
+    write /sys/class/net/wlan0/queues/rx-0/rps_cpus "f"
+    write /sys/class/net/wlan0/queues/rx-1/rps_cpus "f"
+    write /sys/class/net/wlan0/queues/rx-2/rps_cpus "f"
+    write /sys/class/net/wlan0/queues/rx-3/rps_cpus "f"

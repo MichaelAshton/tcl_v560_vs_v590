@@ -1,0 +1,113 @@
+[
+    {
+        "Version": "V1.001"
+    },
+    {    "service": {
+                "class_name":"com.tcl.server.deviceinfo.DeviceInfoManagerService",
+                "lib_path":[
+                    "/system/framework/tcl-service.jar"
+                ],
+                "priority":5,
+                "register_name":"deviceinfo"
+            }
+    },
+    {    "service": {
+                "class_name":"com.tcl.server.component.TclComponentInfoManagerService",
+                "lib_path":[
+                    "/system/framework/tcl-service.jar"
+                ],
+                "priority":5,
+                "register_name":"tcl_componentinfomanager"
+            }
+    },
+    {    "service": {
+                "class_name":"com.tcl.server.recordvideoinfo.RecordVideoInfoManagerService",
+                "lib_path":[
+                    "/system/framework/tcl-service.jar"
+                ],
+                "priority":5,
+                "register_name":"recordvideoinfo"
+            }
+    },
+    {
+        "service": {
+                "class_name":"com.android.server.mode.TclModeManagerService",
+                "lib_path":[
+                    "/system/framework/tcl-service.jar"
+                ],
+                "priority":5,
+                "register_name":"tcl_mode_manager"
+            }
+    },
+    {
+         "service": {
+                "class_name":"com.android.server.TclRunningTimeManagerService",
+                "lib_path":[
+                    "/system/system_ext/framework/tcl-service.jar"
+                ],
+                "priority":5,
+                "register_name":"tcl_runningtime_manager"
+          }
+    },
+    {
+         "service": {
+                "class_name":"com.android.server.TSubScreenManagerService",
+                "lib_path":[
+                    "/system/system_ext/framework/tcl-service.jar"
+                ],
+                "priority":5,
+                "register_name":"TSubScreenManagerService"
+        }
+    },
+    {
+         "service": {
+                "class_name":"com.android.server.TMotorManagerService",
+                "lib_path":[
+                    "/apex/com.tcl.motor/javalib/tcl-motor-service.jar"
+                ],
+                "priority":5,
+                "register_name":"TMotorManagerService"
+        }
+    },
+    {
+         "service": {
+                "class_name":"com.android.server.TFirmwareManagerService",
+                "lib_path":[
+                    "/system/system_ext/framework/tcl-service.jar"
+                ],
+                "priority":5,
+                "register_name":"TFirmwareManagerService"
+        }
+    },
+    {
+        "service": {
+                "class_name":"com.tcl.server.tvcamera.TCameraService",
+                "lib_path":[
+                    "/system/system_ext/framework/tcl-service.jar"
+                ],
+                "priority":5,
+                "register_name":"TCameraService"
+            }
+    },
+    {
+        "service": {
+                "class_name":"com.tcl.tv.pq.TvPqManagerServiceEX",
+                "lib_path":[
+                    "/system_ext/framework/com.tcl.tv.display.jar"
+                ],
+                "priority":3,
+                "register_name":"tcl_tv_pq"
+            }
+    },
+    {
+        "service": {
+                "class_name":"com.tcl.server.lock.TLockManagerService",
+                "lib_path":[
+                    "/system/framework/tcl-service.jar"
+                ],
+                "priority":5,
+                "register_name":"lock_manager"
+            }
+    }
+]
+

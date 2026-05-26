@@ -1,0 +1,17 @@
+{
+  "appJsVersion": "42.105.0",
+  "hlsJsVersion": "2.330.2",
+  "lunaJsVersion": "0.0.16",
+  "featureList": {
+    "additionalAirPlayFeatures": [
+      0,
+      64
+    ],
+    "playerCapabilities": {
+      "supportsOfflineHLS": false,
+      "supportsAirPlayVideoWithSharePlay": true,
+      "supportsInterstitials": false
+    }
+  },
+  "atvekitJsVersion": "19.1.0"
+}

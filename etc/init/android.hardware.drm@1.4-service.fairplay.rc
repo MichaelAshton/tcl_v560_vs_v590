@@ -1,0 +1,17 @@
+service vendor.drm-fairplay-hal-1-4 /vendor/bin/hw/android.hardware.drm@1.4-service.fairplay
+    interface android.hardware.drm@1.0::ICryptoFactory fairplay
+    interface android.hardware.drm@1.0::IDrmFactory fairplay
+    interface android.hardware.drm@1.1::ICryptoFactory fairplay
+    interface android.hardware.drm@1.1::IDrmFactory fairplay
+    interface android.hardware.drm@1.2::ICryptoFactory fairplay
+    interface android.hardware.drm@1.2::IDrmFactory fairplay
+    interface android.hardware.drm@1.3::ICryptoFactory fairplay
+    interface android.hardware.drm@1.3::IDrmFactory fairplay
+    interface android.hardware.drm@1.4::ICryptoFactory fairplay
+    interface android.hardware.drm@1.4::IDrmFactory fairplay
+    interface android.hidl.base@1.0::IBase fairplay
+    class hal
+    user media
+    group mediadrm drmrpc system
+    ioprio rt 4
+    writepid /dev/cpuset/foreground/tasks

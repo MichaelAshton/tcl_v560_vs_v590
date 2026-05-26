@@ -1,0 +1,141 @@
+#copyright (C),2014-2020,Tcl Comm Corp., Ltd
+# VENDOR_EDIT,All rights reserved.
+#
+# FILE:-
+# Description:init.tcl.rc
+#    Define the tcl init service by init
+import /vendor/etc/init/hw/init.tcl.environ.rc
+# ifdef VENDOR_EDIT
+# kaixuan.ning@tcl.com, 2022/09/13, modify for dynamic fingerprint
+import /vendor/etc/init/init.vendor.chome.rc
+# endif /* VENDOR_EDIT */
+import /vendor/etc/init/hw/init.tcl.product.rc
+
+#ifdef VENDOR_EDIT
+# yuhuiwen@tcl.com, 2021/12/09.
+on boot
+    chmod 0666 /dev/tshmem
+#endif / VENDOR_EDIT */
+
+    #add for userdata/epg RAM
+    mkdir /userdata  0770 system system
+    mkdir  /userdata/epg 0770 system system
+    mount tmpfs tmpfs /userdata/epg size=64M,mode=0770
+    write /userdata/epg/EpgData.db 0
+    chmod 0660 /userdata/epg/EpgData.db
+    restorecon_recursive /userdata/epg
+    #add for persist
+    chmod 0770 /persist
+    chown system system /persist
+#ifdef VENDOR_EDIT
+on init
+    # yipeng_jiang@tcl.com, 2022/02/17, add for tguard permission
+    chown root system /proc/resourcemonitor/
+    chown root system /proc/resourcemonitor/iostats
+    chown root system /proc/resourcemonitor/estats
+    chown root system /proc/resourcemonitor/memstats
+    chown root system /proc/resourcemonitor/cpustats
+    chown root system /proc/resourcemonitor/filestats
+    chown root system /proc/resourcemonitor/wmswitch
+    chmod 0660 /proc/resourcemonitor/wmswitch
+    chmod 0771 /proc/resourcemonitor
+#endif
+#ifdef VENDOR_EDIT
+on init
+    # jiamin8.liu@tcl.com, 2024/07/29, add for high cpu permission
+    chown root system /proc/tcl_perf_monitor
+    chown root system /proc/tcl_perf_monitor/threshold
+    chown root system /proc/tcl_perf_monitor/sampling_period
+    chown root system /proc/tcl_perf_monitor/show_excced_process
+
+    chmod 0550 /proc/tcl_perf_monitor
+    chmod 0660 /proc/tcl_perf_monitor/threshold
+    chmod 0660 /proc/tcl_perf_monitor/sampling_period
+    chmod 0440 /proc/tcl_perf_monitor/show_excced_process
+#endif
+    # ifdef VENDOR_EDIT
+    # dingjian1@tcl.com, 2021/09/02, add /dev/memtcl auth for TGuard
+    chown system system /dev/memtcl
+    chmod 0644 /dev/memtcl
+    chmod 0044 /dev/memcg/memory.pressure_level
+    # endif /* VENDOR_EDIT */
+# ifdef VENDOR_EDIT
+on fs
+    # peng5.zou@tcl.com ctrl node for bg_trim optimization
+    chown system system /sys/kernel/bg_trim/enable
+    chmod 0600 /sys/kernel/bg_trim/enable
+    chown system system /sys/kernel/bg_trim/feature_on
+    chmod 0600 /sys/kernel/bg_trim/feature_on
+    chown system system /sys/fs/ext4/mmcblk0p27/DCC_discard_granularity
+    chmod 0600 /sys/fs/ext4/mmcblk0p27/DCC_discard_granularity
+    chown system system /sys/fs/ext4/mmcblk0p27/DCC_dpolicy_param_tune
+    chmod 0600 /sys/fs/ext4/mmcblk0p27/DCC_dpolicy_param_tune
+    chown system system /sys/fs/ext4/mmcblk0p27/Dpolicy_io_aware_gran
+    chmod 0600 /sys/fs/ext4/mmcblk0p27/Dpolicy_io_aware_gran
+    chown system system /sys/fs/ext4/mmcblk0p27/Dpolicy_max_interval
+    chmod 0600 /sys/fs/ext4/mmcblk0p27/Dpolicy_max_interval
+    chown system system /sys/fs/ext4/mmcblk0p27/Dpolicy_max_requests
+    chmod 0600 /sys/fs/ext4/mmcblk0p27/Dpolicy_max_requests
+    chown system system /sys/fs/ext4/mmcblk0p27/Dpolicy_mid_interval
+    chmod 0600 /sys/fs/ext4/mmcblk0p27/Dpolicy_mid_interval
+    chown system system /sys/fs/ext4/mmcblk0p27/Dpolicy_min_interval
+    chmod 0600 /sys/fs/ext4/mmcblk0p27/Dpolicy_min_interval
+# endif /* VENDOR_EDIT */
+
+on property:odm.tcl.factory.pmode=1 && property:odm.tcl.factory.halready=1
+    start tclfactoryos
+
+on property:odm.tcl.factory.pmode=1 && property:odm.tcl.factory.logcat=100
+    start factory_log_start
+
+on property:odm.tcl.factory.pmode=1 && property:odm.tcl.factory.logcat=101
+    start factory_log_stop
+
+on property:odm.tcl.factory.pmode=1 && property:odm.tcl.factory.logcat=102
+    start factory_log_copy
+
+on property:odm.tcl.factory.pmode=1
+    setprop debug.diagnosis.pmode 1
+
+service tclfactoryos /vendor/bin/sh /vendor/bin/tclfactoryos.sh
+    class main
+    user root
+    group root system  everybody
+    disabled
+    oneshot
+    seclabel u:r:tcl_factory_service_default:s0
+
+on zygote-start
+    start factory_locale
+
+service factory_locale /system/bin/sh /system_ext/bin/factory_shop.sh
+    class core
+#   console
+    user root
+    group root system
+    oneshot
+    seclabel u:r:fty_locale_service:s0
+
+service factory_log_start /system/bin/sh /system_ext/bin/factory_log.sh "fty_start_log"
+    class core
+    user root
+    group root system
+    disabled
+    oneshot
+    seclabel u:r:fty_locale_service:s0
+
+service factory_log_stop  /system/bin/sh /system_ext/bin/factory_log.sh "fty_stop_log"
+    class core
+    user root
+    group root system
+    disabled
+    oneshot
+    seclabel u:r:fty_locale_service:s0
+
+service factory_log_copy  /system/bin/sh /system_ext/bin/factory_log.sh "fty_copy_log"
+    class core
+    user root
+    group root system
+    disabled
+    oneshot
+    seclabel u:r:fty_locale_service:s0
