@@ -1,1 +1,1 @@
-export VERSION := t-apollo-dev-2103-refs-1114-001-7-lx4mp-2501bus-mtk19618-49
+export VERSION := t-apollo-dev-2103-refu-1114-001-298-001-53-2507mp1-mtk24032-28

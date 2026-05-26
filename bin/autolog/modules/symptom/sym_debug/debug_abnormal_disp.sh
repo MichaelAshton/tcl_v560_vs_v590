@@ -3,7 +3,11 @@
 MAIN()
 {
     #Disp hal log level setting
-    lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4
+    if [ "$ANDROID_VERSION" -ge 14 ]; then
+      dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dbglevel 4
+    else
+      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4
+    fi
     setprop vendor.mtk.tvexoplayer.log all
     setprop vendor.mtk.pqhal.debuglevel 2
     setprop vendor.mtk.mipq.debuglevel 40

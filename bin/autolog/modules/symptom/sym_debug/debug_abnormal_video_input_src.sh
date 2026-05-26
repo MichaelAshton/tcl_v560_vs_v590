@@ -23,6 +23,11 @@ MAIN()
     setprop vendor.mtk.vcodeccomposite.log.level 3
 
     #HDMI
+    if [ "$ANDROID_VERSION" -ge 14 ]; then
+      dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dbglevel 5
+    else
+      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 5
+    fi
     setprop vendor.mtk.vcodechdmi.log.level 3
     echo 7 > /sys/devices/platform/mtk_srccap0/mtk_dbg/hdmirx/log_level
 

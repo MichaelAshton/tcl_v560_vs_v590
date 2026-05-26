@@ -52,7 +52,7 @@ volume index from 0 to 100.
     <volumeGroup>
         <name>system</name>
         <indexMin>0</indexMin>
-        <indexMax>7</indexMax>
+        <indexMax>100</indexMax>
         <volume deviceCategory="DEVICE_CATEGORY_HEADSET">
             <point>1,-3000</point>
             <point>33,-2600</point>

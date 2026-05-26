@@ -114,7 +114,7 @@ MAIN()
       setprop vendor.debug.tuner.service.log 1
       setprop vendor.hal.c2.audio.log.level VERBOSE
       setprop log.tag.audio_hw_primary V
-      echo apaf_log_level=info > /data/vendor/tmp/apaf/D
+      echo apaf_log_level=info > /mnt/vendor/tmp/apaf/D
       echo 7 > /sys/devices/platform/1c2e5800.mtk-tv-offload-soc/mtk_dbg/log_level
       echo debug_level=3 > /sys/devices/platform/mtk-tv-offload-platform/mtk_dbg/utopia_mdb
       logcat -c

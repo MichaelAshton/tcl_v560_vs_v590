@@ -1,0 +1,1287 @@
+#!/vendor/bin/sh
+
+######################################################脚本说明################################################################
+
+#############################################################################################################################
+#保证第一次启动和升级过程，data挂载比较慢，以其挂载情况作为判断依据
+#setenforce 0 #配置selinux 不需要了
+#sleep 15
+
+source /vendor/bin/NovaLog
+
+ii=0
+ETH_CONFIG_DONE=0
+while true
+do
+{
+        if [ -d /data/data ]; then
+                log_info "start manage start"
+                break
+        else
+		
+		
+                sleep 1
+                ii=$((ii+1))
+        fi
+
+        if [ $ii -gt 180 ]; then  #若data一直不存在超时则主动退出
+                log_info "start manage overtime"
+                break
+        fi
+}
+done
+
+
+# while true
+# do
+# {
+        # if [ -d /sdcard/Android ]; then
+                # log_info "start /sdcard/Android start"
+                # break
+        # else
+                # sleep 1
+                # ii=$((ii+1))
+        # fi
+
+        # if [ $(ii) -gt 180 ]; then  #若data一直不存在超时则主动退出
+                # log_info "start manage overtime"
+                # break
+        # fi
+# }
+# done
+
+################################################################################################################################
+#初始化阶段：
+version="V1.1.0, 2024-04-26  Build"
+log_info "version : $version "
+
+#设置xserver log目录的函数
+setup_xserver_log() {
+    log_info "setup xserver log directory"
+    
+    # 1. 检测u盘挂载情况（UDISK分区：mmcblk0p28）
+    udisk_target_path=""
+    
+    # 方法1: 通过mount命令查找UDISK分区（mmcblk0p28）
+    udisk_mount=$(mount | grep "mmcblk0p28" | awk '{print $3}')
+    if [ -n "$udisk_mount" ]; then
+        log_info "found UDISK mounted at: $udisk_mount"
+        # 检查挂载点是否存在且是目录
+        if [ -d "$udisk_mount" ]; then
+            # 检查是否可写
+            if [ -w "$udisk_mount" ]; then
+                udisk_target_path="$udisk_mount/xserver_log"
+                log_info "UDISK is writable, using: $udisk_target_path"
+            else
+                log_warn "UDISK mounted but not writable: $udisk_mount"
+            fi
+        fi
+    fi
+    
+    # 方法2: 如果上面没找到，检查常见的挂载路径
+    if [ -z "$udisk_target_path" ]; then
+        # 检查 /mnt/media_rw/ 下的挂载点
+        if [ -d /mnt/media_rw ]; then
+            for mount_dir in /mnt/media_rw/*; do
+                # 检查是否匹配通配符（避免通配符未展开时处理字面量）
+                if [ "$mount_dir" = "/mnt/media_rw/*" ]; then
+                    # 通配符未展开，说明目录为空
+                    break
+                fi
+                if [ -d "$mount_dir" ]; then
+                    # 检查是否在mount列表中（确认是挂载点）
+                    if mount | grep -q "$mount_dir"; then
+                        # 检查是否可写
+                        if [ -w "$mount_dir" ]; then
+                            udisk_target_path="$mount_dir/xserver_log"
+                            log_info "found writable mount point: $mount_dir"
+                            break
+                        else
+                            log_info "mount point exists but not writable: $mount_dir"
+                        fi
+                    fi
+                fi
+            done
+        fi
+    fi
+    
+    # 方法3: 检查 /sdcard/UDISK（如果存在）
+    if [ -z "$udisk_target_path" ]; then
+        if [ -d /sdcard/UDISK ]; then
+            # 确认是挂载点
+            if mount | grep -q "/sdcard/UDISK"; then
+                if [ -w /sdcard/UDISK ]; then
+                    udisk_target_path="/sdcard/UDISK/xserver_log"
+                    log_info "found /sdcard/UDISK and writable"
+                else
+                    log_info "/sdcard/UDISK exists but not writable"
+                fi
+            fi
+        fi
+    fi
+    
+    # 2. 确定最终目标路径：如果没有检测到u盘或不可写，使用/tmp
+    if [ -n "$udisk_target_path" ]; then
+        target_path="$udisk_target_path"
+        log_info "using udisk path: $target_path"
+    else
+        target_path="/tmp/xserver_log"
+        log_info "udisk not found or not writable, using tmp path: $target_path"
+    fi
+    
+    # 3. 检查xserver进程是否正在运行
+    xserver_pid=$(pgrep NeoController)
+    xserver_running=0
+    if [ -n "$xserver_pid" ]; then
+        xserver_running=1
+        log_info "xserver process is running (PID: $xserver_pid)"
+    else
+        log_info "xserver process is not running"
+    fi
+    
+    # 4. 检查现有的软链接是否指向正确的路径
+    need_create_link=1
+    if [ -L /data/vendor/nova/xserver/log ]; then
+        current_link=$(readlink -f /data/vendor/nova/xserver/log 2>/dev/null || readlink /data/vendor/nova/xserver/log 2>/dev/null || echo "")
+        if [ -n "$current_link" ]; then
+            target_abs_path=$(readlink -f "$target_path" 2>/dev/null || echo "$target_path")
+            
+            # 如果软链接已存在且指向正确路径，跳过删除重建
+            if [ "$current_link" = "$target_abs_path" ] || [ "$current_link" = "$target_path" ]; then
+                log_info "symlink already exists and points to correct path: $target_path"
+                # 确保目标目录存在
+                mkdir -p "$target_path" 2>/dev/null
+                need_create_link=0
+            else
+                log_info "symlink exists but points to different path: $current_link, need to update"
+                # 如果xserver正在运行，不能删除log目录，需要先kill进程
+                if [ $xserver_running -eq 1 ]; then
+                    log_warn "xserver is running, cannot change log path. Please kill xserver first"
+                    log_warn "current log path: $current_link, target path: $target_path"
+                    # xserver运行中，不删除log目录，也不创建新链接
+                    need_create_link=0
+                else
+                    rm -f /data/vendor/nova/xserver/log
+                    need_create_link=1
+                fi
+            fi
+        else
+            log_warn "failed to read symlink, will recreate"
+            rm -f /data/vendor/nova/xserver/log
+            need_create_link=1
+        fi
+    elif [ -e /data/vendor/nova/xserver/log ]; then
+        # 如果是目录或其他类型，需要删除
+        # 即使xserver正在运行，也要删除目录并创建软链接（因为正常状态应该是软链接）
+        if [ -d /data/vendor/nova/xserver/log ]; then
+            if [ $xserver_running -eq 1 ]; then
+                log_warn "xserver is running, but log is a directory (should be symlink), removing it anyway"
+            fi
+            log_info "removed existing log directory"
+            rm -rf /data/vendor/nova/xserver/log
+            need_create_link=1
+        else
+            # 如果是其他类型文件，也需要删除
+            if [ $xserver_running -eq 1 ]; then
+                log_warn "xserver is running, but log is not a symlink, removing it anyway"
+            fi
+            log_info "removed existing log file/link"
+            rm -rf /data/vendor/nova/xserver/log
+            need_create_link=1
+        fi
+    fi
+    
+    # 5. 创建目标目录
+    mkdir -p "$target_path"
+    if [ $? -eq 0 ]; then
+        log_info "created target log directory: $target_path"
+    else
+        log_warn "failed to create target log directory: $target_path"
+        # 如果创建失败，尝试使用/tmp作为最后备选
+        if [ "$target_path" != "/tmp/xserver_log" ]; then
+            log_info "fallback to /tmp/xserver_log"
+            target_path="/tmp/xserver_log"
+            mkdir -p "$target_path"
+            if [ $? -ne 0 ]; then
+                log_warn "failed to create /tmp/xserver_log"
+                # 目标目录创建失败，无法创建软链接，但继续执行
+                log_warn "cannot create symlink because target directory creation failed"
+            fi
+        else
+            log_warn "target path creation failed, cannot create symlink"
+        fi
+    fi
+    
+    # 验证目标目录是否存在且可写（防止u盘被拔掉等情况）
+    if [ ! -d "$target_path" ] || [ ! -w "$target_path" ]; then
+        log_warn "target directory does not exist or is not writable: $target_path"
+        # 如果u盘路径不可用，回退到/tmp
+        if [ "$target_path" != "/tmp/xserver_log" ]; then
+            log_info "fallback to /tmp/xserver_log"
+            target_path="/tmp/xserver_log"
+            mkdir -p "$target_path"
+            if [ $? -ne 0 ] || [ ! -w "$target_path" ]; then
+                log_warn "cannot create or write to /tmp/xserver_log, will skip symlink creation"
+            fi
+        else
+            log_warn "cannot use target path, will skip symlink creation"
+        fi
+    fi
+    
+    # 6. 创建软链接（如果需要创建）
+    if [ $need_create_link -eq 1 ]; then
+        # 再次验证目标目录是否可用（防止在创建软链接前u盘被拔掉）
+        if [ -d "$target_path" ] && [ -w "$target_path" ]; then
+            if [ ! -e /data/vendor/nova/xserver/log ]; then
+                ln -s "$target_path" /data/vendor/nova/xserver/log
+                if [ $? -eq 0 ]; then
+                    log_info "created symlink: /data/vendor/nova/xserver/log -> $target_path"
+                else
+                    log_warn "failed to create symlink, continuing anyway"
+                fi
+            else
+                log_warn "cannot create symlink, /data/vendor/nova/xserver/log already exists (not a symlink)"
+            fi
+        else
+            log_warn "target directory is not available, skipping symlink creation"
+        fi
+    else
+        log_info "symlink already exists or xserver is running, skipping creation"
+    fi
+}
+
+#初始化阶段：设置xserver log目录
+setup_xserver_log
+
+#备份总路径
+NovaBackup_path=/sdcard/NovaBackup  
+xserver_backupdir=$NovaBackup_path/xserver/oem
+upgrade_backupdir=$NovaBackup_path/upgrader	
+#默认总路径
+XserverUserdata_path=/data/vendor/nova/xserver
+XserverWork_path=$XserverUserdata_path/oem          #相当于之前的/data/xserver/oem
+UpgraderWork_path=/data/vendor/nova/upgrader
+
+#默认可执行程序路径
+system_defpath=/vendor/bin
+upgrade_defpath=$system_defpath/upgrade  
+xserver_defpath=$system_defpath/NeoController
+transfer_defpath=$system_defpath/transfer_tool
+upgradetool_defpath=$system_defpath/upgrade_tool
+#备份可执行程序路径
+xserver_backuppath=$xserver_backupdir/NeoController 
+upgrade_backuppath=$upgrade_backupdir/tools/upgrade
+upgradetools_backuppath=$upgrade_backupdir/tools
+
+#备份库路径
+libxserver_backuppath=$xserver_backupdir/controller/lib
+
+#配置文件路径
+XserverConfig_path=/vendor/etc/controller.tar.gz
+UpgraderConfig_path=/vendor/etc/UpgradeConfig.tar.gz
+mcu_defpath=$UpgraderWork_path/UpgradeConfig/mcu
+fpga_defpath=$UpgraderWork_path/UpgradeConfig/fpga
+#备份配置文件目录与路径
+Config_backupdir=$NovaBackup_path/etc
+XserverConfig_backuppath=$Config_backupdir/controller.tar.gz
+UpgraderConfig_backuppath=$Config_backupdir/UpgradeConfig.tar.gz	
+mcu_backuppath=$upgrade_backupdir/UpgradeConfig/mcu
+fpga_backuppath=$upgrade_backupdir/UpgradeConfig/fpga
+
+bin_path="defpath"
+
+#判断目录是否存在，不存在则进行创建
+if [ ! -d $xserver_backupdir ]; then
+	mkdir -p $xserver_backupdir
+	mkdir -p $xserver_backupdir/upgrader
+fi
+
+if [ ! -d $upgrade_backupdir ]; then
+	mkdir -p $upgrade_backupdir
+fi
+
+if [ ! -d $Config_backupdir ]; then
+	mkdir -p $Config_backupdir
+fi
+
+if [ ! -d $upgradetools_backuppath ]; then
+	mkdir -p $upgradetools_backuppath
+fi
+
+if [ ! -d $XserverUserdata_path ]; then
+	mkdir -p $XserverUserdata_path
+fi		
+
+#解压Xserver配置文件
+if [ ! -d $XserverWork_path ]; then
+	mkdir -p $XserverWork_path
+	mkdir -p $XserverWork_path/upgrader
+else
+	#rm -rf $XserverWork_path
+	mkdir -p $XserverWork_path
+	mkdir -p $XserverWork_path/upgrader
+fi
+
+#解压缩xserver目录
+if [ "$(getprop ro.product.device)" == "Hi3751V811" ];then
+	log_info "start defpath xserver 811"
+	busybox tar -xzvf $XserverConfig_path -C $XserverWork_path
+fi
+
+if [ "$(getprop ro.product.device)" == "expo" ] || [ "$(getprop ro.product.device)" == "tcl_mt5879_cn" ] || [ "$(getprop ro.product.device)" == "G08" ];then
+	log_info "start defpath xserver"
+	
+	# 文件路径
+	file_xserver_path="/data/vendor/nova/tar_xserver_judge.txt"
+	touch "$file_xserver_path"
+	if [ -f "$file_xserver_path" ]; then
+		if [ ! -s "$file_xserver_path" ]; then  #如果文件内容是空的
+			/vendor/bin/tar --no-same-owner -xzvf $XserverConfig_path -C $XserverWork_path
+			if [ $? -eq 0 ]; then
+				log_info "xserver tar success"
+				echo "0" > "$file_xserver_path"
+			fi
+		else
+			log_info "xserver have file"
+		fi
+	fi
+	
+fi
+mv $XserverWork_path/controller/header $XserverWork_path/upgrader
+log_info "Xserver controller config install success"
+
+
+#解压Upgrader配置文件
+if [ ! -d $UpgraderWork_path ]; then
+	mkdir -p $UpgraderWork_path
+else 
+	#rm -rf $UpgraderWork_path
+	mkdir -p $UpgraderWork_path
+fi
+
+if [ "$(getprop ro.product.device)" == "Hi3751V811" ];then
+	busybox tar -xzvf $UpgraderConfig_path -C $UpgraderWork_path
+fi
+if [ "$(getprop ro.product.device)" == "expo" ] || [ "$(getprop ro.product.device)" == "tcl_mt5879_cn" ] || [ "$(getprop ro.product.device)" == "G08" ];then
+	
+	# 文件路径
+	file_path="/data/vendor/nova/tar_upgrade_judge.txt"
+	touch "$file_path"
+	if [ -f "$file_path" ]; then
+		if [ ! -s "$file_path" ]; then  #如果文件内容是空的
+			/vendor/bin/tar --no-same-owner -xzvf $UpgraderConfig_path -C $UpgraderWork_path
+			if [ $? -eq 0 ]; then
+				log_info "upgrader tar success"
+				echo "0" > "$file_path"
+			fi
+		else
+			log_info "upgrade have file"
+		fi
+	fi
+fi
+log_info "upgrader config install success"
+
+#将备份的屏参信息复制到xserver的工作目录
+# 要检查的目录路径
+DIR="/data/vendor/nova/xserver/controller/usrconfig"
+USRCONFIG="/data/vendor/nova/xserver/controller/usrconfig/screenConfig.toml"
+SCREEN_DIR="/userdata/usrconfig"
+# 使用 stat 命令获取文件大小（以字节为单位）,正确的screenConfig.toml大小为25374字节，默认为40字节
+# file_size=$(stat -c %s "$USRCONFIG")
+# log_info "screenConfig.toml size is $file_size."
+
+if [ "$(getprop ro.product.device)" == "tcl_mt5879_cn" ] || [ "$(getprop ro.product.device)" == "G08" ];then
+	if [ -d "$SCREEN_DIR" ]; then
+		cp -r /userdata/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+		log_info "return $?"
+		# file_size=$(stat -c %s "$USRCONFIG")
+		# log_info "file size is $file_size."
+		log_info "cp /userdata/usrconfig screen"
+	else
+		log_info "cp /vendor/etc/usrconfig screen"
+		if [ -d "$DIR" ]; then
+			log_info "Directory $DIR exists."
+			if [ -f "$USRCONFIG" ]; then
+				log_info "file $USRCONFIG exists."
+				# 判断文件大小是否小于 25KB
+				if [ $file_size -gt 20000 ]; then
+					log_info "file screenConfig.toml fromed by /vendor/etc/usrconfig."
+				else
+					mkdir -p $XserverUserdata_path/controller
+					mkdir -p $XserverUserdata_path/controller/usrconfig
+					if [ -d "$DIR" ]; then
+						log_info "1-Directory $DIR mkdir success."
+					fi
+					cp -r /vendor/etc/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+					log_info "return $?"
+					# file_size=$(stat -c %s "$USRCONFIG")
+					# log_info "file size is $file_size."
+					# 计算MD5并保存到变量
+					# md5_hash=$(md5sum "$USRCONFIG" | awk '{print $1}')
+					# log_info "file md5 is $md5_hash."
+
+					log_info "screenconfig tar success888888"
+				fi
+			else
+				mkdir -p $XserverUserdata_path/controller
+				mkdir -p $XserverUserdata_path/controller/usrconfig
+				if [ -d "$DIR" ]; then
+					log_info "2-Directory $DIR mkdir success."
+				fi
+				cp -r /vendor/etc/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+				#/vendor/bin/tar --no-same-owner -xzvf /vendor/etc/usrconfig.tar.gz -C $UpgraderWork_path/controller
+				log_info "return $?"
+				# file_size=$(stat -c %s "$USRCONFIG")
+				# log_info "file size is $file_size."
+				# 计算MD5并保存到变量
+				# md5_hash=$(md5sum "$USRCONFIG" | awk '{print $1}')
+				# log_info "file md5 is $md5_hash."
+				log_info "screenconfig tar success999999"
+			fi
+		else
+			mkdir -p $XserverUserdata_path/controller
+			mkdir -p $XserverUserdata_path/controller/usrconfig
+			if [ -d "$DIR" ]; then
+				log_info "3-Directory $DIR mkdir success."
+			fi
+			cp -r /vendor/etc/usrconfig/* $XserverUserdata_path/controller/usrconfig/
+			#/vendor/bin/tar --no-same-owner -xzvf /vendor/etc/usrconfig.tar.gz -C $UpgraderWork_path/controller
+			log_info "return $?"
+			# file_size=$(stat -c %s "$USRCONFIG")
+			# log_info "file size is $file_size."
+			# 计算MD5并保存到变量
+			# md5_hash=$(md5sum "$USRCONFIG" | awk '{print $1}')
+			# log_info "file md5 is $md5_hash."
+			log_info "screenconfig tar success"
+		fi
+	fi
+fi
+
+
+
+##################################################################################################################################
+#准备阶段，网络初始化
+#ls /sys/bus/usb/devices/2-3:1.0/net/
+if [ "$(getprop ro.product.device)" == "tcl_mt5879_cn" ];then
+	node_path="/sys/bus/usb/devices/2-3:1.0/net/eth1"  # 替换成你要检查的节点路径
+	wait_time=1  # 设置循环检查的间隔时间，单位为秒
+
+	# 循环检测节点是否存在
+	while true; do
+		# 如果已完成一次网络配置，直接退出此循环，避免重复打印
+		if [ "$ETH_CONFIG_DONE" = "1" ]; then
+			break
+		fi
+		if [ -e "$node_path" ]; then
+			log_info "$node_path exist，continue..."
+			# 在这里可以添加进一步的操作，如读取节点内容或执行其他命令
+			break  # 可以选择在找到节点后退出循环
+		else
+			log_info "$node_path not exist，wait $wait_time sec..."
+			sleep $wait_time
+			node_path_copy="/sys/bus/usb/devices/2-3:1.0/net/nova_eth1"
+			if [ -e "$node_path_copy" ]; then
+				log_info "$node_path_copy exist，continue..."
+				break
+			fi
+		fi
+	done
+fi
+#sleep 1
+
+#TU20需要将网卡eth1设置为固定ip，并关闭防火墙；与KT60Pro进行通信；其他SOC视情况而定
+if [ "$(getprop ro.product.device)" == "Hi3751V811" ]; then
+	log_info ">>>>>>>>>>>>>device is 811<<<<<<<<<<<<<<<"
+	ifconfig eth1 down
+	/vendor/bin/ip -4 addr add 240.1.1.100/16 dev eth1
+	ifconfig eth1 mtu 9000
+	ifconfig eth1 up
+fi
+
+#sleep 3
+count=0
+if [ "$(getprop ro.product.device)" == "tcl_mt5879_cn" ] || [ "$(getprop ro.product.device)" == "G08" ];then
+
+	log_info ">>>>>>>>>>>>>device is tcl_mt5879_cn<<<<<<<<<<<<<<<"
+	while true; do
+		if [ "$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $NF}')" == "240.1.1.100" ];then
+			MCU_FLAGE="$(/vendor/bin/upgrade_tool -v -s 0 -f 1 -i 1 | grep "ERROR_CODE" | wc -l)"
+			if [ "$MCU_FLAGE" != "1" ];then
+				log_info "the eth1 net config succcess" 
+				break
+			fi
+		else
+			
+			while true; do 
+				IPRULE=$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')
+				IPROUTE=$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $1}')
+				IPRULE2=$(/vendor/bin/ip rule | grep "2100:" | awk '{print $NF}')
+				if [[ $IPRULE != "eth0" || $IPROUTE != "240.1.0.0/16" || $IPRULE2 != "eth1" ]];then
+					get_eth0() {
+								eth0_result=$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')
+								log_info "$eth0_result"
+								} 
+
+					eth0_info=$(get_eth0)
+					log_info "$eth0_info"
+
+					while true; do 
+						log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>enter loop"
+						if [ "$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')" == "eth1" ] || [ "$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')" == "1016" ];then
+							log_info "$(/vendor/bin/ip rule | grep "22000:")"
+							#sleep 2
+							#ifconfig eth1 down
+							#log_info ">>>>>>>>>>>>>>>>>>>>eth1 down "
+							#sleep 2
+							#/vendor/bin/ip -4 addr add 240.1.1.100/16 dev eth1
+							#ifconfig eth1 mtu 9000
+							#ifconfig eth1 up
+                            ifconfig eth1 down
+                            /vendor/bin/ip link set eth1 name nova_eth1
+
+                            /vendor/bin/ip -4 addr add 240.1.1.100/16 dev nova_eth1
+                            ifconfig eth1 down
+                            /vendor/bin/ip link set eth1 name nova_eth1
+                            
+                            /vendor/bin/ip -4 addr add 240.1.1.100/16 dev nova_eth1
+							ifconfig nova_eth1 mtu 9000
+							ifconfig nova_eth1 up
+							log_info ">>>>>>>>>>>>>>>>>>>>eth1 up "
+							eth0_info=$(get_eth0)
+							log_info "$eth0_info"
+							break
+						else
+							break
+						fi
+					done
+
+					log_info ">>>>>>>>>>>>>>>>>>>>enter eth0 "
+					#sleep 5
+					if [ "$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')" == "eth0" ] || [ "$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')" == "1015" ];then	
+						log_info "$(/vendor/bin/ip rule | grep "22000:")"
+						log_info ">>>>>>>>>>>>>>>>>>>>is eth0 "
+				
+						if [ "$(/vendor/bin/ip rule | grep "240.1.1.100" | awk '{print $NF}')" != "nova_eth1" ];then
+							log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>enter eth1"	
+					
+							/vendor/bin/ip rule add from all to 240.1.1.100 lookup 1016 table 1 pref 2000
+					
+							/vendor/bin/ip rule add from all to 240.1.1.1 lookup 1016 table 1 pref 2100
+
+							log_info "$(/vendor/bin/ip rule | grep "240.1.1.1")"
+							log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>quit eth1"	
+							#sleep 1
+							ifconfig eth1 down
+							/vendor/bin/ip link set eth1 name nova_eth1
+							
+                                /vendor/bin/ip -4 addr add 240.1.1.100/16 dev nova_eth1
+							ifconfig nova_eth1 mtu 9000
+							ifconfig nova_eth1 up
+							log_info "first config 240.1.0.0/16"
+							log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 1 -i 1 | grep "ver" | cut -d ":" -sf 2)"
+							#log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 2 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+							#log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 3 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+						fi
+						/vendor/bin/ip rule add from all to 240.1.1.100 lookup 1016 table 1 pref 2000
+						/vendor/bin/ip rule add from all to 240.1.1.1 lookup 1016 table 1 pref 2100
+				
+						#sleep 2
+						while true; do 
+							if [ "$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $NF}')" == "240.1.1.100" ];then
+								log_info "already have 240.1.0.0/16"
+								log_info "$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $1}')"
+								log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>version start"
+								log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 1 -i 1 )"
+								#log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 1 -i 1 | grep "ver" | cut -d ":" -sf 2)"
+								#log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 2 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+								#log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 3 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+								#log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>version end"
+								break
+							else
+								log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+								log_info "not 240.1.0.0/16"
+								#ifconfig eth1 down
+                                /vendor/bin/ip -4 addr add 240.1.1.100/16 dev nova_eth1
+								ifconfig nova_eth1 mtu 9000
+								#ifconfig eth1 up
+								log_info "config 240.1.0.0/16"
+								log_info "$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $1}')"
+								
+							fi
+
+							if [ "$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $NF}')" == "240.1.1.100" ];then
+								break
+							else
+                            /vendor/bin/ip -4 addr add 240.1.1.100/16 dev nova_eth1
+								log_info "config 240.1.0.0/16 again"
+								log_info "$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $1}')"
+								log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 1 -i 1 | grep "ver" | cut -d ":" -sf 2)"
+								log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 2 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+								log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 3 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+							fi
+
+						done 
+						log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>end "
+					fi
+
+					#log_info "config end"
+					#log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+					#log_info "$(/vendor/bin/ip rule | grep "22000:")"
+					#log_info "$(/vendor/bin/ip route | grep "240.1.0.0/16")"
+					#log_info "$(/vendor/bin/ip rule | grep "240.1.1.1")" 
+					#log_info "last config 240.1.0.0/16"
+					#log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 1 -i 1 | grep "ver" | cut -d ":" -sf 2)"
+					#log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 2 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+					#log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 3 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+					#log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>right and end "
+					break
+				else 
+					break
+				fi
+			done
+			#ifconfig eth1 down
+			#/vendor/bin/ip -4 addr add 240.1.1.100/16 dev eth1
+			#ifconfig eth1 mtu 9000
+			#ifconfig eth1 up
+			
+			ifconfig eth1 down
+			/vendor/bin/ip link set eth1 name nova_eth1
+
+							/vendor/bin/ip -4 addr replace 240.1.1.100/16 dev nova_eth1
+			ifconfig nova_eth1 mtu 9000
+			ifconfig nova_eth1 up
+			
+			log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>eth1 config end"
+			# 成功一次配置后计数并跳出当前配置循环，避免日志反复刷屏
+			count=$((count+1))
+			ETH_CONFIG_DONE=1
+			break
+		fi
+	done
+fi
+
+if [ "$(getprop ro.product.device)" == "G08" ];then
+  	 sleep 1
+	/vendor/bin/ip rule del pref 11000
+	/vendor/bin/ip rule del pref 16000
+	/vendor/bin/ip rule del pref 17000
+	/vendor/bin/ip rule del pref 18000
+	/vendor/bin/ip rule del pref 19000
+	/vendor/bin/ip rule del pref 20000
+	sleep 1
+	/vendor/bin/ip rule add from all fwmark 0x0/0x10000 lookup legacy_system pref 15000
+	/vendor/bin/ip rule add from all fwmark 0x0/0x10000 lookup legacy_network pref 16000
+	/vendor/bin/ip rule add from all fwmark 0x0/0x10000 lookup local_network pref 17000
+	/vendor/bin/ip rule add from all lookup main pref 19000
+	/vendor/bin/ip rule add iif lo oif dummy0 uidrange 0-0 lookup dummy0 pref 10500
+	/vendor/bin/ip rule add from all fwmark 0x10063/0x1ffff iif lo lookup local_network pref 13000
+	/vendor/bin/ip rule add iif lo oif dummy0 lookup dummy0 pref 14000
+
+
+fi
+
+
+
+if [ "$(getprop ro.product.device)" == "expo" ];then
+	log_info ">>>>>>>>>>>>>device is expo<<<<<<<<<<<<<<<"
+	while true; do 
+		IPRULE=$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')
+		IPROUTE=$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $1}')
+		IPRULE2=$(/vendor/bin/ip rule | grep "2100:" | awk '{print $NF}')
+		if [[ $IPRULE != "eth0" || $IPROUTE != "240.1.0.0/16" || $IPRULE2 != "eth1" ]];then
+			get_eth0() {
+						eth0_result=$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')
+						log_info "$eth0_result"
+						} 
+			log_info "111"
+			eth0_info=$(get_eth0)
+			log_info "$eth0_info"
+
+			while true; do 
+					log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>enter loop"
+				if [ "$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')" == "eth1" ] || [ "$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')" == "1010" ];then
+					log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+					log_info "$(/vendor/bin/ip rule | grep "22000:")"
+					#sleep 2
+					#ifconfig eth1 down
+					log_info ">>>>>>>>>>>>>>>>>>>>eth1 down "
+					sleep 2
+					ifconfig eth1 mtu 9000
+					/vendor/bin/ip -4 addr add 240.1.1.100/16 dev eth1
+					ifconfig eth1 up
+					log_info ">>>>>>>>>>>>>>>>>>>>eth1 up "
+					eth0_info=$(get_eth0)
+					log_info "$eth0_info"
+				else
+					break
+				fi
+			done
+
+				log_info ">>>>>>>>>>>>>>>>>>>>enter eth0 "
+			sleep 2
+			if [ "$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')" == "eth0" ] || [ "$(/vendor/bin/ip rule | grep "22000:" | awk '{print $NF}')" == "1003" ];then	
+				log_info "$(/vendor/bin/ip rule | grep "22000:")"
+				log_info ">>>>>>>>>>>>>>>>>>>>is eth0 "
+		
+				if [ "$(/vendor/bin/ip rule | grep "240.1.1.100" | awk '{print $NF}')" != "eth1" ];then
+					log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>enter eth1"	
+			
+					/vendor/bin/ip rule add from all to 240.1.1.100 lookup 1010 table 1 pref 2000
+			
+					/vendor/bin/ip rule add from all to 240.1.1.1 lookup 1010 table 1 pref 2100
+
+					log_info "$(/vendor/bin/ip rule | grep "240.1.1.1")"
+					log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>quit eth1"	
+			
+					sleep 1
+					/vendor/bin/ip -4 addr add 240.1.1.100/16 dev eth1
+				
+				fi
+			
+					/vendor/bin/ip rule add from all to 240.1.1.100 lookup 1010 table 1 pref 2000
+			
+					/vendor/bin/ip rule add from all to 240.1.1.1 lookup 1010 table 1 pref 2100
+
+				sleep 2
+				while true; do 
+
+					if [ "$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $NF}')" == "240.1.1.100" ];then
+						log_info "already have 240.1.0.0/16"
+						log_info "$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $1}')"
+						log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>version start"
+						log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 1 -i 1 | grep "ver" | cut -d ":" -sf 2)"
+						log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 2 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+						log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 3 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+						log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>version end"
+						break
+					else
+						log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+						log_info "not 240.1.0.0/16"
+						/vendor/bin/ip -4 addr add 240.1.1.100/16 dev eth1
+						log_info "config 240.1.0.0/16"
+						log_info "$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $1}')"
+						
+					fi
+
+					if [ "$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $NF}')" == "240.1.1.100" ];then
+						break
+					else
+						/vendor/bin/ip -4 addr add 240.1.1.100/16 dev eth1
+						log_info "config 240.1.0.0/16 again"
+						log_info "$(/vendor/bin/ip route | grep "240.1.0.0/16" | awk '{print $1}')"
+						log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 1 -i 1 | grep "ver" | cut -d ":" -sf 2)"
+						log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 2 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+						log_info "$(/vendor/bin/upgrade_tool -v -s 0 -f 3 -i 0 | grep "ver" | cut -d ":" -sf 2)"
+						
+					fi
+
+				done 
+				log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>end "
+			fi
+
+			log_info "config end"
+			log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"
+			log_info "$(/vendor/bin/ip rule | grep "22000:")"
+			log_info "$(/vendor/bin/ip route | grep "240.1.0.0/16")"
+			log_info "$(/vendor/bin/ip rule | grep "240.1.1.1")" 
+			log_info ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>right and end "
+			break
+		else 
+			break
+		fi
+	done
+	/vendor/bin/ip -4 addr add 240.1.1.100/16 dev eth1
+fi
+
+##################################################################################################################################
+#第一阶段，upgrade模块启动
+#脚本依赖：upgrade模块的返回值
+#        如果返回0：正常启动无升级动作
+#   		   99: 有升级动作升级成功
+#              -1：获取当前器件版本失败
+#              -2：获取升级后器件版本失败
+#              -3：MCU复位失败
+#			   -4：MCU升级失败
+#			   -5：FPGA升级失败
+#			   -6：GOLDEN升级失败
+log_info ">>>>>>>>>>>>>>>>>>>>start upgrade: "
+#sleep 1
+MCU_CURRENT_VER=$(/vendor/bin/upgrade_tool -v -s 0 -f 1 -i 1 | grep "ver" | cut -d ":" -sf 2)
+FPGA_CURRENT_VER=$(/vendor/bin/upgrade_tool -v -s 0 -f 2 -i 0 | grep "ver" | cut -d ":" -sf 2)
+
+#网络未准备好
+if [ "$MCU_CURRENT_VER" = " " ] && [ "$FPGA_CURRENT_VER" = " " ]; then
+	log_info "the network not connect, don't upgrade"
+else
+	$upgrade_defpath $mcu_defpath $fpga_defpath $bin_path
+	upgradeStatus=$?
+	updateSign=NotUpdate
+	log_info "upgrade return $upgradeStatus"
+
+
+	if [ $upgradeStatus -eq 99  ]; then #升级成功
+		log_info ">>>>>>>>>>>>>>>>>>>> update mcu&fpga success"
+		updateSign=UpdateSuccess
+	fi
+
+	if [ $upgradeStatus -ge 250 ] && [ $upgradeStatus -le 256 ]; then #升级失败
+		log_info ">>>>>>>>>>>>>>>>>>>> update mcu&fpga fail, retry"
+		bin_path="defpath"
+		$upgrade_defpath $mcu_defpath $fpga_defpath $bin_path #再次重试一下升级
+		upgradeStatus=$?
+		
+		if [ $upgradeStatus -eq 99  ]; then #升级成功
+			log_info ">>>>>>>>>>>>>>>>>>>> retry update mcu&fpga success"
+			updateSign=UpdateSuccess
+		fi
+
+		if [ $upgradeStatus -ge 250 ] && [ $upgradeStatus -le 256 ]; then #升级再次失败
+			log_info ">>>>>>>>>>>>>>>>>>>> retry update mcu&fpga fail, update backup mcu&fpga"
+			
+			if [ -e $upgrade_backuppath ]; then
+				#修改成备份位置的fpga和mcu
+				bin_path="backup"
+				chmod 0777 $upgradetools_backuppath/*
+				if [ "$(getprop ro.product.device)" == "Hi3751V811" ];then
+					busybox tar -xzvf $UpgraderConfig_backuppath -C $upgrade_backupdir #压缩tar -zcvf
+				fi
+				if [ "$(getprop ro.product.device)" == "expo" ] || [ "$(getprop ro.product.device)" == "tcl_mt5879_cn" ] || [ "$(getprop ro.product.device)" == "G08" ];then
+					tar -xzvf $UpgraderConfig_backuppath -C $upgrade_backupdir #压缩tar -zcvf
+				fi
+				  
+				cp $upgrade_backupdir/UpgradeConfig/config/* $UpgraderWork_path/UpgradeConfig/config
+				$upgrade_backuppath $mcu_backuppath  $fpga_backuppath $bin_path
+				log_info "start backup upgrade success"
+			fi
+			updateSign=UpdateFail
+		fi
+	fi
+fi
+
+
+#########################################################################################################
+# XserverBackup_path=/vendor/persist 
+# # #针对TCl升级系统造成配屏信息丢失问题，impdata目录下不会清除，因此将备份信息存到该目录下，存储路径为/impdata/xserver/controller
+# if [ "$(getprop ro.product.device)" == "tcl_mt5879_cn" ];then
+	# if [ ! -d "$XserverUserdata_path/controller/usrconfig" ]; then
+		# if [ -d "$XserverBackup_path/xserver/controller/usrconfig" ]; then	#xserver 无  /vendor/persist 有
+		    # if [ ! -d "$XserverUserdata_path/controller" ]; then
+				# mkdir -p $XserverUserdata_path/controller
+				# mkdir -p $XserverUserdata_path/controller/usrconfig
+			# fi
+			# cp -r $XserverBackup_path/xserver/controller/usrconfig/* $XserverUserdata_path/controller/usrconfig/
+			
+		# fi
+	# fi
+
+
+	# if [ -d "$XserverUserdata_path/controller/usrconfig" ]; then
+		# if [ ! -d "$XserverBackup_path/xserver/controller/usrconfig" ]; then	 #xserver 有  /vendor/persist 无
+			# mkdir -p $XserverBackup_path/xserver/controller
+			# mkdir -p $XserverBackup_path/xserver/controller/usrconfig
+			# cp -r $XserverUserdata_path/controller/usrconfig/* $XserverBackup_path/xserver/controller/usrconfig/
+		# fi
+
+		# if [ -d "$XserverBackup_path/xserver/controller/usrconfig" ]; then	 #xserver 有  /vendor/persist 有
+			# cp -r $XserverUserdata_path/controller/usrconfig/* $XserverBackup_path/xserver/controller/usrconfig/
+		# fi
+	# fi
+
+# fi
+# file_size=$(stat -c %s "$USRCONFIG")
+# log_info "file size is $file_size."
+# 计算MD5并保存到变量
+# md5_hash=$(md5sum "$USRCONFIG" | awk '{print $1}')
+# log_info "file md5 is $md5_hash."
+########################################################################################################################################
+#进入第二阶段，Xserver的启动流程
+log_info ">>>>>>>>>>>>>>>>>>>>start Xserver: "
+#在这里配置网络是因为str会重新拉起StartManage，所以在xserver前配置一次网络
+
+if /vendor/bin/ip link show dev nova_eth1 >/dev/null 2>&1; then
+    :
+elif /vendor/bin/ip link show dev eth1 >/dev/null 2>&1; then
+    ifconfig eth1 down
+    /vendor/bin/ip link set eth1 name nova_eth1
+fi
+
+/vendor/bin/ip -4 addr replace 240.1.1.100/16 dev nova_eth1
+ifconfig nova_eth1 mtu 9000
+ifconfig nova_eth1 up
+# file_size=$(stat -c %s "$USRCONFIG")
+# log_info "file size is $file_size."
+# # 计算MD5并保存到变量
+# md5_hash=$(md5sum "$USRCONFIG" | awk '{print $1}')
+# log_info "file md5 is $md5_hash."
+if [ $updateSign == "UpdateFail" ]; then
+	log_info"start backup xserver"
+	#修改成备份位置的Xserver
+	chmod 0777 $xserver_backuppath
+	if [ "$(getprop ro.product.device)" == "Hi3751V811" ];then
+		busybox tar -xzvf $XserverConfig_backuppath -C $xserver_backupdir #压缩tar -zcvf
+	fi
+	if [ "$(getprop ro.product.device)" == "expo" ] || [ "$(getprop ro.product.device)" == "tcl_mt5879_cn" ] || [ "$(getprop ro.product.device)" == "G08" ];then
+		tar -xzvf $XserverConfig_backuppath -C $xserver_backupdir #压缩tar -zcvf
+	fi
+
+	mv $xserver_backupdir/controller/header $xserver_backupdir/upgrader
+	export LD_LIBRARY_PATH=$libxserver_backuppath:"${LD_LIBRARY_PATH}"
+	setup_xserver_log
+	$xserver_backuppath -UserdataPath="$XserverUserdata_path" -OemPath="$XserverWork_path" -FPGAIface=nova_eth1 &
+	XserverSign=backup
+else 
+	log_info "start defpath xserver"
+	# file_size=$(stat -c %s "$USRCONFIG")
+	# log_info "file size is $file_size."
+	# file_size=$(stat -c %s "$USRCONFIG")
+	# log_info "file size is $file_size."
+	# 计算MD5并保存到变量
+	# md5_hash=$(md5sum "$USRCONFIG" | awk '{print $1}')
+	# log_info "file md5 is $md5_hash."
+	export LD_LIBRARY_PATH=/vendor/bin:$LD_LIBRARY_PATH
+	export LD_LIBRARY_PATH=/vendor/lib:$LD_LIBRARY_PATH
+	setup_xserver_log
+	$xserver_defpath -UserdataPath="$XserverUserdata_path" -OemPath="$XserverWork_path" -FPGAIface=nova_eth1 &
+	XserverSign=defpath
+fi
+
+sleep 2
+ps -ef | grep NeoController | grep -v grep
+
+if [ $? -eq 0 ]; then
+	# file_size=$(stat -c %s "$USRCONFIG")
+	# log_info "file size is $file_size."
+    log_info ">>>>>>>>>>>>>>>>> Xserver One start is success"
+else #能走到这里，肯定是从defpath中启动xserver的
+	
+	export LD_LIBRARY_PATH=/vendor/bin:$LD_LIBRARY_PATH
+	export LD_LIBRARY_PATH=/vendor/lib:$LD_LIBRARY_PATH
+    log_warn "Xserver one start is fail"
+	# file_size=$(stat -c %s "$USRCONFIG")
+	# log_info "file size is $file_size."
+	# 计算MD5并保存到变量
+	# md5_hash=$(md5sum "$USRCONFIG" | awk '{print $1}')
+	# log_info "file md5 is $md5_hash."
+	sleep 2
+	setup_xserver_log
+	$xserver_defpath -UserdataPath="$XserverUserdata_path" -OemPath="$XserverWork_path" -FPGAIface=nova_eth1 &       #第二次尝试启动xserver
+	sleep 2
+	ps -ef | grep NeoController | grep -v grep
+	
+	export LD_LIBRARY_PATH=/vendor/bin:$LD_LIBRARY_PATH
+	export LD_LIBRARY_PATH=/vendor/lib:$LD_LIBRARY_PATH
+	if [ $? -eq 0 ]; then
+		# file_size=$(stat -c %s "$USRCONFIG")
+		# log_info "file size is $file_size."
+		# file_size=$(stat -c %s "$USRCONFIG")
+		# log_info "file size is $file_size."
+		# # 计算MD5并保存到变量
+		# md5_hash=$(md5sum "$USRCONFIG" | awk '{print $1}')
+		# log_info "file md5 is $md5_hash."
+    	log_info "Xserver two start is success"
+		XserverSign=defpath
+	else
+		# log_warn "Xserver two start is fail"
+		# file_size=$(stat -c %s "$USRCONFIG")
+		# log_info "file size is $file_size."
+		# # 计算MD5并保存到变量
+		# md5_hash=$(md5sum "$USRCONFIG" | awk '{print $1}')
+		# log_info "file md5 is $md5_hash."
+		sleep 2
+		setup_xserver_log
+		$xserver_defpath -UserdataPath="$XserverUserdata_path" -OemPath="$XserverWork_path" -FPGAIface=nova_eth1 &   #第三次尝试启动xserver
+		sleep 2
+		ps -ef | grep NeoController | grep -v grep
+		
+		export LD_LIBRARY_PATH=/vendor/bin:$LD_LIBRARY_PATH
+		export LD_LIBRARY_PATH=/vendor/lib:$LD_LIBRARY_PATH
+		if [ $? -eq 0 ]; then
+    		log_info "Xserver thress is success"
+			XserverSign=defpath
+		else
+			log_warn ">>>>>>>>>>>>>>>> Xserver three  is fail, start backup upgrade and xserver"
+			#这里需要修改成备份位置的fpga和mcu
+			bin_path="backup"
+			chmod 0777 $upgradetools_backuppath/*
+			if [ "$(getprop ro.product.device)" == "Hi3751V811" ];then
+				busybox tar -xzvf $UpgraderConfig_backuppath -C $upgrade_backupdir #压缩tar -zcvf
+			fi
+			if [ "$(getprop ro.product.device)" == "expo" ] || [ "$(getprop ro.product.device)" == "tcl_mt5879_cn" ] || [ "$(getprop ro.product.device)" == "G08" ];then
+				tar -xzvf $UpgraderConfig_backuppath -C $upgrade_backupdir #压缩tar -zcvf
+			fi
+			 
+			cp $upgrade_backupdir/UpgradeConfig/config/* $UpgraderWork_path/UpgradeConfig/config
+			$upgrade_backuppath $mcu_backuppath  $fpga_backuppath $bin_path
+
+			#修改成备份位置的Xserver
+			chmod 0777 $xserver_backuppath
+			if [ "$(getprop ro.product.device)" == "Hi3751V811" ];then
+				busybox tar -xzvf $XserverConfig_backuppath -C $xserver_backupdir #压缩tar -zcvf
+			fi
+			if [ "$(getprop ro.product.device)" == "expo" ] || [ "$(getprop ro.product.device)" == "tcl_mt5879_cn" ] || [ "$(getprop ro.product.device)" == "G08" ];then
+				tar -xzvf $XserverConfig_backuppath -C $xserver_backupdir #压缩tar -zcvf
+			fi
+			  
+			mv $xserver_backupdir/controller/header $xserver_backupdir/upgrader
+			export LD_LIBRARY_PATH=$libxserver_backuppath:"${LD_LIBRARY_PATH}"
+			killall -9 NeoController
+			setup_xserver_log
+			$xserver_backuppath -UserdataPath="$XserverUserdata_path" -OemPath="$XserverWork_path" -FPGAIface=nova_eth1 &
+			XserverSign=backup
+		fi
+	fi
+
+fi
+
+#如果顺利从bin中启动xserver，则将mcu+fpga+xserver备份到backup位置
+if [ $XserverSign == "defpath" ]; then
+	log_info ">>>>>>>>>>>>>>>>>>>>>> defpath Xserver is start,  backup xserver&mcu&fpga"
+	#备份配置文件（包含lib库）
+	cp -rf $XserverConfig_path $Config_backupdir
+	cp -rf $UpgraderConfig_path $Config_backupdir
+
+	#备份可执行程序
+	cp -rf $upgrade_defpath $upgradetools_backuppath
+	cp -rf $transfer_defpath $upgradetools_backuppath
+	cp -rf $upgradetool_defpath $upgradetools_backuppath
+	cp -rf $xserver_defpath $xserver_backupdir
+	log_info ">>>>>>>>>>>>>>>>>>>>>> backup xserver&mcu&fpga success"
+fi
+########################################################################################################################################
+
+
+
+###########################################################################################################################################
+#进入第三阶段，Xserver保活流程
+
+#Xserver保活的查询周期，单位s， 如果是 0，则代表关闭保活机制	 		   
+cycle=60
+
+if [ $cycle -eq 0 ]; then
+	log_info "close xserver guard"
+fi
+
+# 定义一个函数，用于执行需要每 5 秒执行配置网络的命令，应对tcL的str快速开机，会down掉eth1
+command_eth1_5s() {
+    while true; do
+        # 在这里写入需要每 5 秒执行一次的命令
+		if [ "$(/vendor/bin/ip addr show nova_eth1 | awk '/inet / {print $2}' | cut -d'/' -f1)" != "240.1.1.100" ];then
+            log_info "config eth1"
+
+          	ifconfig eth1 down
+
+            # 设置地址使用 replace，保持幂等
+            /vendor/bin/ip -4 addr replace 240.1.1.100/16 dev nova_eth1
+            log_info "ip -4 addr replace 240.1.1.100/16 dev nova_eth1"
+
+            ifconfig nova_eth1 mtu 9000
+            log_info "ifconfig nova_eth1 mtu 9000"
+
+            ifconfig nova_eth1 up
+            log_info "loop config eth1 already success"
+            sleep 5
+            log_info "sleep 5"
+            if [ "$(getprop ro.product.device)" == "G08" ];then
+                log_info "config ip rule"
+                sleep 1
+                /vendor/bin/ip rule del pref 11000
+                /vendor/bin/ip rule del pref 16000
+                /vendor/bin/ip rule del pref 17000
+                /vendor/bin/ip rule del pref 18000
+                /vendor/bin/ip rule del pref 19000
+                /vendor/bin/ip rule del pref 20000
+                sleep 1
+                /vendor/bin/ip rule add from all fwmark 0x0/0x10000 lookup legacy_system pref 15000
+                /vendor/bin/ip rule add from all fwmark 0x0/0x10000 lookup legacy_network pref 16000
+                /vendor/bin/ip rule add from all fwmark 0x0/0x10000 lookup local_network pref 17000
+                /vendor/bin/ip rule add from all lookup main pref 19000
+                /vendor/bin/ip rule add iif lo oif dummy0 uidrange 0-0 lookup dummy0 pref 10500
+                /vendor/bin/ip rule add from all fwmark 0x10063/0x1ffff iif lo lookup local_network pref 13000
+                /vendor/bin/ip rule add iif lo oif dummy0 lookup dummy0 pref 14000
+
+                log_info "config ip rule success"
+            fi
+        
+            #在此处配网之后再加入将xserver进程杀死的逻辑，就是为了执行配网之后再启动xserver时序
+            # 获取名为 NeoController 的进程的 PID
+            pid=$(pgrep NeoController)
+            log_info "pid: $pid"
+            # 检查是否成功获取到 PID
+            if [ -z "$pid" ]; then   #NeoController未起来
+                log_info "start NeoController again"
+
+                mkdir -p $XserverUserdata_path/controller
+                mkdir -p $XserverUserdata_path/controller/usrconfig
+                if [ -d "$SCREEN_DIR" ]; then
+                    cp -r /userdata/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+                    log_info "return $?"
+                    # file_size=$(stat -c %s "$USRCONFIG")
+                    # log_info "file size is $file_size."
+                    log_info "cp /userdata/usrconfig screen"
+                else
+                    cp -r /vendor/etc/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+                fi
+                #log_info "return $?"
+                log_info "screenconfig tar success1111"
+                # file_size=$(stat -c %s "$USRCONFIG")
+                # log_info "file size is $file_size."
+
+                setup_xserver_log
+                $xserver_defpath -UserdataPath="$XserverUserdata_path" -OemPath="$XserverWork_path" -FPGAIface=nova_eth1 &
+            else
+                # 强制杀死进程
+                log_info "kill -9 Neo"
+                kill -9 $pid
+                if [ $? -eq 0 ]; then
+                    #log_info "kill NeoController (PID: $pid)。"
+                    mkdir -p $XserverUserdata_path/controller
+                    mkdir -p $XserverUserdata_path/controller/usrconfig
+                    if [ -d "$SCREEN_DIR" ]; then
+                        cp -r /userdata/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+                        log_info "return $?"
+                        # file_size=$(stat -c %s "$USRCONFIG")
+                        # log_info "file size is $file_size."
+                        log_info "cp /userdata/usrconfig screen"
+                    else
+                        cp -r /vendor/etc/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+                    fi
+                    #log_info "return $?"
+                    log_info "screenconfig tar success22222"
+                    # file_size=$(stat -c %s "$USRCONFIG")
+                    # log_info "file size is $file_size."
+
+                    setup_xserver_log
+                    $xserver_defpath -UserdataPath="$XserverUserdata_path" -OemPath="$XserverWork_path" -FPGAIface=nova_eth1 &
+                    ps -ef | grep NeoController | grep -v grep
+                    if [ $? -eq 0 ]; then #正常运行
+                        
+                        log_info "Xserver after kill run is normal"
+                    else
+
+                        mkdir -p $XserverUserdata_path/controller
+                        mkdir -p $XserverUserdata_path/controller/usrconfig
+                        if [ -d "$SCREEN_DIR" ]; then
+                            cp -r /userdata/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+                            log_info "return $?"
+                            # file_size=$(stat -c %s "$USRCONFIG")
+                            # log_info "file size is $file_size."
+                            log_info "cp /userdata/usrconfig screen"
+                        else
+                            cp -r /vendor/etc/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+                        fi
+                        #log_info "return $?"
+                        log_info "screenconfig tar success444444"
+                        # file_size=$(stat -c %s "$USRCONFIG")
+                        # log_info "file size is $file_size."
+                        setup_xserver_log
+                        $xserver_defpath -UserdataPath="$XserverUserdata_path" -OemPath="$XserverWork_path" -FPGAIface=nova_eth1 &
+                    fi
+                
+                else
+                    log_info "not kill NeoController (PID: $pid)。"
+                fi
+            fi
+		fi
+		if [ $cycle -eq 0 ]; then
+			sleep 300
+		else
+			#sleep $cycle
+			ps -ef | grep NeoController | grep -v grep
+			if [ $? -eq 0 ]; then #正常运行
+				log_info "Xserver run is normal"
+			
+			else #进程不存在了
+				if [ $XserverSign = "defpath" ]; then
+					mkdir -p $XserverUserdata_path/controller
+					mkdir -p $XserverUserdata_path/controller/usrconfig
+					if [ -d "$SCREEN_DIR" ]; then
+						cp -r /userdata/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+						log_info "return $?"
+						# file_size=$(stat -c %s "$USRCONFIG")
+						# log_info "file size is $file_size."
+						log_info "cp /userdata/usrconfig screen"
+					else
+						cp -r /vendor/etc/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+					fi
+					#log_info "return $?"
+					log_info "screenconfig tar success6666666"
+					# file_size=$(stat -c %s "$USRCONFIG")
+					# log_info "file size is $file_size."
+					
+					log_warn "start system xserver"
+					setup_xserver_log
+					$xserver_defpath -UserdataPath="$XserverUserdata_path" -OemPath="$XserverWork_path" -FPGAIface=nova_eth1 &
+				else 
+					mkdir -p $XserverUserdata_path/controller
+					mkdir -p $XserverUserdata_path/controller/usrconfig
+					if [ -d "$SCREEN_DIR" ]; then
+						cp -r /userdata/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+						log_info "return $?"
+						# file_size=$(stat -c %s "$USRCONFIG")
+						# log_info "file size is $file_size."
+						log_info "cp /userdata/usrconfig screen"
+					else
+						cp -r /vendor/etc/usrconfig/* /data/vendor/nova/xserver/controller/usrconfig/
+					fi
+					#log_info "return $?"
+					log_info "screenconfig tar success777777"
+					# file_size=$(stat -c %s "$USRCONFIG")
+					# log_info "file size is $file_size."
+					
+					log_warn "start backup xserver"
+					export LD_LIBRARY_PATH=$libxserver_backuppath:${LD_LIBRARY_PATH}
+					setup_xserver_log
+					$xserver_backuppath -UserdataPath="$XserverUserdata_path" -OemPath="$XserverWork_path" -FPGAIface=nova_eth1 &
+				fi
+			fi
+		fi
+		log_info "eth1 already have"
+		sleep 3
+		# file_size=$(stat -c %s "$USRCONFIG")
+		# log_info "file size is $file_size."
+    done
+}
+
+#保活60s，原来配置保留
+command_alive_60s() {
+	while true
+	do
+	{
+		
+		 sleep 3
+	}
+	done
+}
+
+# 循环执行两个命令
+# 启动后台任务（这些是无限循环，不会结束）
+# 直接后台运行函数，不使用子shell嵌套，简化进程结构
+command_eth1_5s &
+ETH1_PID=$!
+command_alive_60s &
+ALIVE_PID=$!
+
+log_info "Background tasks started: ETH1_PID=$ETH1_PID, ALIVE_PID=$ALIVE_PID"
+
+# 主循环：监控后台任务状态，如果进程退出则重启
+# 注意：这里监控的是后台任务的PID，如果任务正常退出会被重启
+while true; do
+    sleep 60
+    # 检查command_eth1_5s是否还在运行
+    if ! kill -0 $ETH1_PID 2>/dev/null; then
+        log_warn "command_eth1_5s process (PID: $ETH1_PID) died, restarting..."
+        command_eth1_5s &
+        ETH1_PID=$!
+        log_info "command_eth1_5s restarted with PID: $ETH1_PID"
+    fi
+    # 检查command_alive_60s是否还在运行
+    if ! kill -0 $ALIVE_PID 2>/dev/null; then
+        log_warn "command_alive_60s process (PID: $ALIVE_PID) died, restarting..."
+        command_alive_60s &
+        ALIVE_PID=$!
+        log_info "command_alive_60s restarted with PID: $ALIVE_PID"
+    fi
+done
+
+
+

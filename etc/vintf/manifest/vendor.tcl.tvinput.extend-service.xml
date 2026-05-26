@@ -1,6 +1,9 @@
 <manifest version="1.0" type="device">
     <hal format="aidl">
         <name>vendor.tcl.tvinput.extend</name>
-        <fqname>ITvExtendService/default</fqname>
+        <interface>
+            <name>ITvExtendService</name>
+            <instance>default</instance>
+        </interface>
     </hal>
 </manifest>

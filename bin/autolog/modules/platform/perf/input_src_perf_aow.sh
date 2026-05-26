@@ -67,7 +67,12 @@ INIT_INPUT_SOURCE_PERF()
     setprop vendor.mtk.c2bwm.log 3
     setprop vendor.mtk.dispservice.mediator.info.log 1
     #MI_INUPT
-    lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4
+    if [ "$ANDROID_VERSION" -ge 14 ]; then
+      dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dbglevel 4
+    else
+      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4
+    fi
+    setprop vendor.mtk.vcodechdmi.log.level 3
     echo 0 > /proc/sys/kernel/printk
     echo 6 > /sys/devices/platform/mtk_srccap0/mtk_dbg/log_level
     #ATV

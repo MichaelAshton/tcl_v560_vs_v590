@@ -66,6 +66,18 @@
             "buffer-control-mode": "sw"
         },
         {
+            "group-id": 1,
+            "force-ts-mode": "false",
+            "low-latency": "true",
+            "dma-path": "none",
+            "video-number": {
+                "op": "eq",
+                "value": 1
+            },
+            "display-mode": "legacy",
+            "buffer-control-mode": "bypass"
+        },
+        {
             "group-id": 0,
             "force-ts-mode": "false",
             "low-latency": "true",

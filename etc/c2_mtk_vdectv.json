@@ -128,6 +128,17 @@
         "Undefined": {
             "RealTime": 1
         },
+    },
+    "CspSupportFfrManager": {
+         "SupportedCsp": {
+                "com.netflix.ninja": true,
+                "com.google.android.youtube.tv": true,
+                "com.disney.disneyplus": false,
+                "com.amazon.amazonvideo.livingroom": false,
+                "com.google.android.apps.mediashell": true,
+                "com.mediatek.tv.oneworld.tvcenter": true,
+                "com.mitv.livetv": true,
+        }
     }
 }
 

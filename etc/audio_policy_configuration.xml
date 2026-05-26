@@ -14,7 +14,9 @@
      limitations under the License.
 -->
 
-<audioPolicyConfiguration version="7.0" xmlns:xi="http://www.w3.org/2001/XInclude">
+<audioPolicyConfiguration
+version="7.1"
+xmlns:xi="http://www.w3.org/2001/XInclude">
     <!-- version section contains a "version" tag in the form "major.minor" e.g version="1.0" -->
 
     <!-- Global configuration Decalaration -->
@@ -23,9 +25,6 @@
     <modules>
         <!-- Primary Audio HAL -->
         <xi:include href="primary_audio_policy_configuration.xml"/>
-
-        <!-- A2dp Input Audio HAL -->
-        <xi:include href="a2dp_in_audio_policy_configuration.xml"/>
 
         <!-- Usb Audio HAL -->
         <xi:include href="usb_audio_policy_configuration.xml"/>
@@ -36,11 +35,8 @@
         <!-- Bluetooth Audio HAL -->
         <xi:include href="bluetooth_audio_policy_configuration.xml"/>
 
-        <!-- tcl Audio HAL -->
+        <!-- Tcl Audio HAL -->
         <xi:include href="tcl_audio_policy_configuration.xml"/>
-
-        <!-- MVS Audio HAL -->
-        <xi:include href="mvs_audio_policy_configuration.xml"/>
 
     </modules>
     <!-- End of Modules section -->

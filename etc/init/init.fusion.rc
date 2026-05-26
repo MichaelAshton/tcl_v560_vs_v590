@@ -46,6 +46,11 @@ on early-boot
     chmod 0770 /mnt/vendor/tmp/image
     chown root system /mnt/vendor/tmp/image
 
+    # create aq factory directory
+    mkdir /data/vendor/AqFactory
+    chmod 0771 /data/vendor/AqFactory
+    chown audioserver audioserver /data/vendor/AqFactory
+
     mkdir /mnt/vendor/tmp/apaf
     chmod 0771 /mnt/vendor/tmp/apaf
     chown audioserver audioserver /mnt/vendor/tmp/apaf
@@ -119,13 +124,6 @@ on property:sys.boot_completed=1
 
 # QHB
     chmod 660 /mnt/vendor/persist/standby/standby_mode.ini
-
-    # wifi tput
-    #junlong10.li@CONNECTIVITY.WIFI.NETWORK,[MT9618CHIP-13745],Modify for wifi performance
-    write /sys/class/net/wlan0/queues/rx-0/rps_cpus "f"
-    write /sys/class/net/wlan0/queues/rx-1/rps_cpus "f"
-    write /sys/class/net/wlan0/queues/rx-2/rps_cpus "f"
-    write /sys/class/net/wlan0/queues/rx-3/rps_cpus "f"
 
 # For to set ro.oem.key1(DTV01352868)
 on property:ro.vendor.mtk.oem.lock=1

@@ -35,6 +35,7 @@
 			<value numerical="1073741824" literal="Default" android_type="0x40000000"/>
 			<value numerical="4294967296" literal="HdmiEarc" android_type="0x40001"/>
 			<value numerical="8589934592" literal="BleSpeaker" android_type="0x20000001"/>
+			<value numerical="17179869184" literal="BleBroadcast" android_type="0x20000002"/>
 		</values>
 	</criterion_type>
 	<criterion_type name="InputDevicesMaskType" type="inclusive">
@@ -148,6 +149,7 @@
 			<value literal="ForceNone" numerical="0"/>
 			<value literal="ForceEncodedSurroundNever" numerical="13"/>
 			<value literal="ForceEncodedSurroundAlways" numerical="14"/>
+			<value literal="ForceEncodedSurroundManual" numerical="15"/>
 		</values>
 	</criterion_type>
 	<criterion_type name="ForceUseForVibrateRingingType" type="exclusive">

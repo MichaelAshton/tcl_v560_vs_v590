@@ -42,13 +42,19 @@ fi
 case $1 in
 1)
 echo "2. copy bt_stack_enable_btsnoop.conf replace origin"
-cp -rf $bt_stack_conf_enable_log_file /system/etc/bluetooth/bt_stack.conf
+cp -rf $bt_stack_conf_enable_log_file /vendor/etc/bluetooth/bt_stack.conf
 echo "    setprop persist.bluetooth.btsnooplogmode  full"
 setprop persist.bluetooth.btsnooplogmode  "full"
+echo "    setprop persist.bluetooth.btsnoopsize 0xFFFFF"
+setprop persist.bluetooth.btsnoopsize 0xFFFFF
+echo "    setprop persist.vendor.bluetooth.btsnoopsavelast true"
+setprop persist.vendor.bluetooth.btsnoopsavelast "true"
+echo "    setprop persist.bluetooth.btsnoopenable true"
+setprop persist.bluetooth.btsnoopenable "true"
 ;;
 0)
 echo "2. copy origin bt_stack.conf replace previos"
-cp -rf $bt_stack_conf_origin_file /system/etc/bluetooth/bt_stack.conf
+cp -rf $bt_stack_conf_origin_file /vendor/etc/bluetooth/bt_stack.conf
 echo "    setprop persist.bluetooth.btsnooplogmode  disabled"
 setprop persist.bluetooth.btsnooplogmode  "disabled"
 ;;
@@ -58,10 +64,10 @@ exit 1
 ;;
 esac
 
-chmod 644 /system/etc/bluetooth/bt_stack.conf
+chmod 644 /vendor/etc/bluetooth/bt_stack.conf
 
-echo "3. setprop persist.bluetooth.btsnooppath \"/data/misc/bluedroid/btsnoop_hci.cfa\" "
-setprop persist.bluetooth.btsnooppath "/data/misc/bluedroid/btsnoop_hci.cfa"
+echo "3. setprop persist.bluetooth.btsnooppath \"/data/misc/bluetooth/logs/btsnoop_hci.log\" "
+setprop persist.bluetooth.btsnooppath "/data/misc/bluetooth/logs/btsnoop_hci.log"
 
 echo "4. check prop: "
 echo $(getprop persist.bluetooth.btsnooplogmode)

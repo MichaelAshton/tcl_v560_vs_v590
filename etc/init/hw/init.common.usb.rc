@@ -40,18 +40,30 @@ on early-boot && property:persist.sys.usb.config=adb
     insmod /vendor/lib/modules/phy-mtk-tphy-tv.ko pm_degrad=1
     insmod /vendor/lib/modules/mtu3.ko mtu3_dev_en=1
     insmod /vendor/lib/modules/xhci-mtk-hcd-tv.ko
+    ##ifdef FEATURE_USB2.5_WIFI_CTL_RESET_KO
+    # wentao.yue@tcl.com, [LINTHYU-733 ] 2024/10/09, add wifi_ctl ko for a second reset when startup usb ready
+    insmod /vendor/lib/modules/wifi_ctl.ko
+    ##endif /* FEATURE_USB2.5_WIFI_CTL_RESET_KO */
 
 on early-boot && property:persist.sys.usb.config=none
     # insert usb driver
     insmod /vendor/lib/modules/phy-mtk-tphy-tv.ko pm_degrad=1
     insmod /vendor/lib/modules/mtu3.ko mtu3_dev_en=0
     insmod /vendor/lib/modules/xhci-mtk-hcd-tv.ko
+    ##ifdef FEATURE_USB2.5_WIFI_CTL_RESET_KO
+    # wentao.yue@tcl.com, [LINTHYU-733 ] 2024/10/09, add wifi_ctl ko for a second reset when startup usb ready
+    insmod /vendor/lib/modules/wifi_ctl.ko
+    ##endif /* FEATURE_USB2.5_WIFI_CTL_RESET_KO */
 
 on early-boot && property:persist.sys.usb.config=""
     # insert usb driver
     insmod /vendor/lib/modules/phy-mtk-tphy-tv.ko pm_degrad=1
     insmod /vendor/lib/modules/mtu3.ko mtu3_dev_en=0
     insmod /vendor/lib/modules/xhci-mtk-hcd-tv.ko
+    ##ifdef FEATURE_USB2.5_WIFI_CTL_RESET_KO
+    # wentao.yue@tcl.com, [LINTHYU-733 ] 2024/10/09, add wifi_ctl ko for a second reset when startup usb ready
+    insmod /vendor/lib/modules/wifi_ctl.ko
+    ##endif /* FEATURE_USB2.5_WIFI_CTL_RESET_KO */
 
 # adb only USB configuration
 # This should only be used during device bringup

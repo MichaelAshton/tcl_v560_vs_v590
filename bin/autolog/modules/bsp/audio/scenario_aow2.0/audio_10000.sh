@@ -40,7 +40,8 @@ audio_log_open()
 	setprop vendor.hal.audio.log.level VERBOSE
 	setprop log.tag.thal_audio V
 	setprop vendor.hal.audio.astream.log.level VERBOSE
-	setprop log.tag.AStreamImpl_Service V
+	setprop log.tag.AStreamClient V
+	setprop log.tag.AStreamService V
 
 	setprop vendor.hal.C2.AD.status 1
 	setprop vendor.hal.c2.audio.log.level VERBOSE
@@ -54,7 +55,7 @@ audio_log_open()
 	LOGCAT_PID=$!
 	echo "logcat pid: $LOGCAT_PID"
 
-	   rst1=$(IsDumpSysQuestion $ACT_LOG_FP)
+	rst1=$(IsDumpSysQuestion $ACT_LOG_FP)
     if [ "${rst1}" == "Y" ] || [ "${rst1}" == "y" ]; then
 	   echo "------ dump policy ------"
 	   date > $DUMP_AP_FP
@@ -82,15 +83,15 @@ audio_log_open()
 	         cat /sys/devices/platform/mtk-tv-offload-platform/mtk_dbg/output_status >> $DUMP_AUDIO_OUT_STATUS
 	   date
 	   echo "------ platform info ------"
+
+	         adriver_tool --read-bank-8bit-mode 9502
+	         adriver_tool --read-bank-8bit-mode 9503
+	         adriver_tool --read-bank-8bit-mode 9504
+	         adriver_tool --read-bank-8bit-mode 9507
+	         adriver_tool --read-bank-8bit-mode 9515
+	         sleep 1
 	         echo debug_level=1 > /sys/devices/platform/mtk-tv-offload-platform/mtk_dbg/utopia_mdb
 	         echo 3 > /proc/sys/kernel/printk
-
-	         echo reg_bank=0x9502 > /sys/devices/platform/mtk-tv-offload-platform/mtk_dbg/utopia_mdb
-	         echo reg_bank=0x9503 > /sys/devices/platform/mtk-tv-offload-platform/mtk_dbg/utopia_mdb
-	         echo reg_bank=0x9504 > /sys/devices/platform/mtk-tv-offload-platform/mtk_dbg/utopia_mdb
-	         echo reg_bank=0x9507 > /sys/devices/platform/mtk-tv-offload-platform/mtk_dbg/utopia_mdb
-	         echo reg_bank=0x9515 > /sys/devices/platform/mtk-tv-offload-platform/mtk_dbg/utopia_mdb
-
 	         echo audio_status > /sys/devices/platform/mtk-tv-offload-platform/mtk_dbg/utopia_mdb
 	         echo dts_status > /sys/devices/platform/mtk-tv-offload-platform/mtk_dbg/utopia_mdb
 	         echo apaf_debug_list=print > /mnt/vendor/tmp/apaf/D

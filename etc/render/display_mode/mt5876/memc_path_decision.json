@@ -57,7 +57,7 @@
             "panel-group": "0",
             "display-mode": "legacy",
             "scene": "HFR, PC, 3D, GAME_PC",
-            "dma-path": "none"
+            "memc-path": "false"
         },
         {
             "input-src": "B2R",
@@ -76,10 +76,17 @@
             "memc-path": "false"
         },
         {
+            "input-src": "B2R",
+            "panel-group": "0, 1, 2",
+            "display-mode": "legacy",
+            "scene": "SLICED_GAME",
+            "memc-path": "false"
+        },
+        {
             "last-resort": "true",
             "panel-group": "0, 1",
             "display-mode": "legacy",
-            "scene": "NORMAL, GAME, GAME_CROP, PC, PHOTO, FORCE_P, HFR, GAME_WITH_MEMC, 3D, SLICED_GAME",
+            "scene": "NORMAL, GAME, GAME_CROP, PC, PHOTO, FORCE_P, HFR, GAME_WITH_MEMC, 3D",
             "memc-path": "true"
         }
     ]

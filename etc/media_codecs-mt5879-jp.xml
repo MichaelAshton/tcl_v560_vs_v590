@@ -595,12 +595,12 @@ Only the three quirks included above are recognized at this point:
         </MediaCodec>
         <MediaCodec name="c2.mtk.ac3.decoder">
             <Type name="audio/ac3">
-            <Limit name="concurrent-instances" max="1" />
+            <Limit name="concurrent-instances" max="2" />
             <Limit name="channel-count" max="2" />
             <Limit name="sample-rate" ranges="8000-48000" />
             </Type>
             <Type name="audio/eac3">
-            <Limit name="concurrent-instances" max="1" />
+            <Limit name="concurrent-instances" max="2" />
             <Limit name="channel-count" max="2" />
             <Limit name="sample-rate" ranges="8000-48000" />
             </Type>

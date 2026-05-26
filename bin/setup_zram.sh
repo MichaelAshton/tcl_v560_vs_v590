@@ -33,7 +33,7 @@ wait /dev/block/zram1
 
 # ZRAM in Linux free memory
 # ifdef VENDOR_EDIT
-# hongsheng2.yu@tcl.com,2023/5/29,modify zram 896M
+# lei6.yao@tcl.com,2023/11/03,modify zram 896M
 ZRAM_SIZE=896 # unit: MB , 0 = disable
 # endif /* VENDOR_EDIT */
 if [ ${ZRAM_SIZE} -ne 0 ] ; then

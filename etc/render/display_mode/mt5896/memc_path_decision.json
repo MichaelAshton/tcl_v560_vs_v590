@@ -75,6 +75,13 @@
             "dma-path": "other"
         },
         {
+            "input-src": "B2R",
+            "panel-group": "0, 1, 2",
+            "display-mode": "legacy",
+            "scene": "SLICED_GAME",
+            "dma-path": "none"
+        },        
+        {
             "note":"NOT USED, time sharing mode does not consult this setting",
             "input-src": "B2R",
             "panel-group": "0, 1, 2",

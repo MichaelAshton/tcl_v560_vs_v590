@@ -39,6 +39,7 @@
     <feature name="android.software.leanback" />
     <feature name="android.software.voice_recognizers" />
     <feature name="android.software.cant_save_state" />
+    <feature name="com.google.android.tv.mdns_offload" />
 
     <!-- Let Netflix show up on Google Play /-->
     <feature name="nrdp.modelgroup" />

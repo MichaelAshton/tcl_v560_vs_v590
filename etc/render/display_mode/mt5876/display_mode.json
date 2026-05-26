@@ -40,7 +40,19 @@
             },
             "display-mode": "legacy",
             "buffer-control-mode": "hw"
-        }
+        },
+        {
+            "group-id": 1,
+            "force-ts-mode": "false",
+            "low-latency": "true",
+            "via-memc": "false",
+            "video-number": {
+                "op": "eq",
+                "value": 1
+            },
+            "display-mode": "legacy",
+            "buffer-control-mode": "bypass"
+        }      
     ],
     "resource-limit-table": [
         {

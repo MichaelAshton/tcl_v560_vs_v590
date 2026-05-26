@@ -4,82 +4,10 @@
 # FILE:-
 # Description:init.tcl.rc
 #    Define the tcl init service by init
-import /vendor/etc/init/hw/init.tcl.environ.rc
+import /vendor/etc/init/hw/init.tcl.product.rc
 # ifdef VENDOR_EDIT
 # kaixuan.ning@tcl.com, 2022/09/13, modify for dynamic fingerprint
 import /vendor/etc/init/init.vendor.chome.rc
-# endif /* VENDOR_EDIT */
-import /vendor/etc/init/hw/init.tcl.product.rc
-
-#ifdef VENDOR_EDIT
-# yuhuiwen@tcl.com, 2021/12/09.
-on boot
-    chmod 0666 /dev/tshmem
-#endif / VENDOR_EDIT */
-
-    #add for userdata/epg RAM
-    mkdir /userdata  0770 system system
-    mkdir  /userdata/epg 0770 system system
-    mount tmpfs tmpfs /userdata/epg size=64M,mode=0770
-    write /userdata/epg/EpgData.db 0
-    chmod 0660 /userdata/epg/EpgData.db
-    restorecon_recursive /userdata/epg
-    #add for persist
-    chmod 0770 /persist
-    chown system system /persist
-#ifdef VENDOR_EDIT
-on init
-    # yipeng_jiang@tcl.com, 2022/02/17, add for tguard permission
-    chown root system /proc/resourcemonitor/
-    chown root system /proc/resourcemonitor/iostats
-    chown root system /proc/resourcemonitor/estats
-    chown root system /proc/resourcemonitor/memstats
-    chown root system /proc/resourcemonitor/cpustats
-    chown root system /proc/resourcemonitor/filestats
-    chown root system /proc/resourcemonitor/wmswitch
-    chmod 0660 /proc/resourcemonitor/wmswitch
-    chmod 0771 /proc/resourcemonitor
-#endif
-#ifdef VENDOR_EDIT
-on init
-    # jiamin8.liu@tcl.com, 2024/07/29, add for high cpu permission
-    chown root system /proc/tcl_perf_monitor
-    chown root system /proc/tcl_perf_monitor/threshold
-    chown root system /proc/tcl_perf_monitor/sampling_period
-    chown root system /proc/tcl_perf_monitor/show_excced_process
-
-    chmod 0550 /proc/tcl_perf_monitor
-    chmod 0660 /proc/tcl_perf_monitor/threshold
-    chmod 0660 /proc/tcl_perf_monitor/sampling_period
-    chmod 0440 /proc/tcl_perf_monitor/show_excced_process
-#endif
-    # ifdef VENDOR_EDIT
-    # dingjian1@tcl.com, 2021/09/02, add /dev/memtcl auth for TGuard
-    chown system system /dev/memtcl
-    chmod 0644 /dev/memtcl
-    chmod 0044 /dev/memcg/memory.pressure_level
-    # endif /* VENDOR_EDIT */
-# ifdef VENDOR_EDIT
-on fs
-    # peng5.zou@tcl.com ctrl node for bg_trim optimization
-    chown system system /sys/kernel/bg_trim/enable
-    chmod 0600 /sys/kernel/bg_trim/enable
-    chown system system /sys/kernel/bg_trim/feature_on
-    chmod 0600 /sys/kernel/bg_trim/feature_on
-    chown system system /sys/fs/ext4/mmcblk0p27/DCC_discard_granularity
-    chmod 0600 /sys/fs/ext4/mmcblk0p27/DCC_discard_granularity
-    chown system system /sys/fs/ext4/mmcblk0p27/DCC_dpolicy_param_tune
-    chmod 0600 /sys/fs/ext4/mmcblk0p27/DCC_dpolicy_param_tune
-    chown system system /sys/fs/ext4/mmcblk0p27/Dpolicy_io_aware_gran
-    chmod 0600 /sys/fs/ext4/mmcblk0p27/Dpolicy_io_aware_gran
-    chown system system /sys/fs/ext4/mmcblk0p27/Dpolicy_max_interval
-    chmod 0600 /sys/fs/ext4/mmcblk0p27/Dpolicy_max_interval
-    chown system system /sys/fs/ext4/mmcblk0p27/Dpolicy_max_requests
-    chmod 0600 /sys/fs/ext4/mmcblk0p27/Dpolicy_max_requests
-    chown system system /sys/fs/ext4/mmcblk0p27/Dpolicy_mid_interval
-    chmod 0600 /sys/fs/ext4/mmcblk0p27/Dpolicy_mid_interval
-    chown system system /sys/fs/ext4/mmcblk0p27/Dpolicy_min_interval
-    chmod 0600 /sys/fs/ext4/mmcblk0p27/Dpolicy_min_interval
 # endif /* VENDOR_EDIT */
 
 on property:odm.tcl.factory.pmode=1 && property:odm.tcl.factory.halready=1
@@ -94,9 +22,6 @@ on property:odm.tcl.factory.pmode=1 && property:odm.tcl.factory.logcat=101
 on property:odm.tcl.factory.pmode=1 && property:odm.tcl.factory.logcat=102
     start factory_log_copy
 
-on property:odm.tcl.factory.pmode=1
-    setprop debug.diagnosis.pmode 1
-
 service tclfactoryos /vendor/bin/sh /vendor/bin/tclfactoryos.sh
     class main
     user root
@@ -105,8 +30,20 @@ service tclfactoryos /vendor/bin/sh /vendor/bin/tclfactoryos.sh
     oneshot
     seclabel u:r:tcl_factory_service_default:s0
 
-on zygote-start
+on post-fs-data
     start factory_locale
+
+on boot
+    chown system system /sys/class/rtc/rtc0/wakealarm
+    # add file permission
+    chmod 660 /userdata/satellite.db
+    chmod 660 /userdata/DtvData.db
+    chmod 660 /userdata/AtvData.db
+    chmod 660 /userdata/AtscData.db
+    chown system system /userdata/satellite.db
+    chown system system /userdata/DtvData.db
+    chown system system /userdata/AtvData.db
+    chown system system /userdata/AtscData.db
 
 service factory_locale /system/bin/sh /system_ext/bin/factory_shop.sh
     class core
@@ -139,3 +76,12 @@ service factory_log_copy  /system/bin/sh /system_ext/bin/factory_log.sh "fty_cop
     disabled
     oneshot
     seclabel u:r:fty_locale_service:s0
+
+#ifdef VENDOR_EDIT
+# jiehua2.li@tcl.com, 2024/11/07, add for tcl watchdog control module
+on property:persist.tcl.watchdog.enable=1
+    exec u:r:tcl_wdt_controller_default:s0 root system -- /vendor/bin/tcl_wdt_controller enable
+
+on property:persist.tcl.watchdog.enable=0
+    exec u:r:tcl_wdt_controller_default:s0 root system -- /vendor/bin/tcl_wdt_controller disable
+#endif /* VENDOR_EDIT */
