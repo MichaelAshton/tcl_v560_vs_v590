@@ -10,14 +10,11 @@ vendor                            /vendor                  ext4      ro,nodev,ba
 vendor_dlkm                       /vendor_dlkm             ext4      noatime,ro,nodev,errors=panic                         wait,logical,first_stage_mount,slotselect,avb
 product                           /product                 ext4      ro,nodev,barrier=1                                    wait,avb,logical,first_stage_mount,slotselect
 system_ext                        /system_ext              ext4      ro,nodev,barrier=1                                    wait,avb,logical,first_stage_mount,slotselect
-# ifdef VENDOR_EDIT
-# zhipeng5.wei@tcl.com 2023/01/11 add for bgtrim
-/dev/block/by-name/userdata       /data                    ext4      noatime,nosuid,nodev,bg_trim                          wait,quota,latemount,formattable,reservedsize=128M,checkpoint=block,fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized,keydirectory=/metadata/vold/metadata_encryption
-# endif /*VENDOR_EDIT*/
+/dev/block/by-name/userdata       /data                    ext4      noatime,nosuid,nodev                                  wait,quota,latemount,formattable,reservedsize=128M,checkpoint=block,fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized,keydirectory=/metadata/vold/metadata_encryption
 /dev/block/by-name/metadata       /metadata                ext4      noatime,nosuid,nodev,noexec,discard,sync              wait,check,formattable,first_stage_mount
 /dev/block/by-name/cache          /cache                   ext4      noatime,nosuid,nodev,noexec                           wait
 /dev/block/by-name/oem            /oem                     ext4      ro,nodev                                              wait,avb,first_stage_mount,slotselect
-/dev/block/by-name/tvconfig       /vendor/tvconfig         ext4      ro,nosuid,nodev,noexec                                wait,slotselect
+/dev/block/by-name/tvconfig       /vendor/tvconfig         ext4      noatime,ro,nosuid,nodev,noexec                                wait,avb,slotselect
 /dev/block/by-name/mboot_a        /mboot_a                 emmc      defaults                                              defaults
 /dev/block/by-name/misc           /misc                    emmc      defaults                                              defaults
 /dev/block/by-name/vbmeta         /vbmeta                  emmc      defaults                                              defaults,slotselect

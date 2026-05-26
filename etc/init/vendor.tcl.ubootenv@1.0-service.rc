@@ -1,6 +1,3 @@
-on property:ro.feature.uboot_env_hal=false
-    stop tcl_ubootenv_service
-
 service tcl_ubootenv_service /vendor/bin/hw/vendor.tcl.ubootenv@1.0-service
     class hal
     user root

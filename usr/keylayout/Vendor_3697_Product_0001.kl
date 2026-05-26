@@ -53,7 +53,7 @@ key 113     VOLUME_MUTE
 key 167     MEDIA_RECORD
 key 138     GUIDE   WAKE   #STEM_3
 key 358     INFO
-key 395     TCL_LIST
+key 395     BOOKMARK
 key 82      WINDOW
 key 356     TV_POWER
 key 142     STEM_PRIMARY
@@ -110,7 +110,6 @@ key 559   TCL_RF_LINK_S
 key 561   NOTIFICATION
 key 563   TCL_NUMBER
 key 566   TCL_NETFLIX
-key 569   TCL_YOUTUBE
 key 575   MEDIA_PLAY
 key 577   MEDIA_FAST_FORWARD
 key 578   MEDIA_STOP
@@ -193,44 +192,24 @@ key 642     TCL_VTVGO
 #endif /* VENDOR_EDIT */
 
 #ifndef VENDOR_EDIT
-#tengyi.an@tcl.com, 2024/02/29, add for frame tv.
-key 507     TCL_EXHIBIT
-#endif /* VENDOR_EDIT */
-
-#ifndef VENDOR_EDIT
 #tengyi.an@tcl.com, 2024/02/29, add for [BUURDB2022-671].
 key 508     TCL_COUPANG
 #endif /* VENDOR_EDIT */
 
 #ifndef VENDOR_EDIT
 #tengyi.an@tcl.com, 2024/11/08, add for [BUURDB2022-1068].
-key 345     TCL_CHANNELPLUS
+#key 345     TCL_CHANNELPLUS
 #endif /* VENDOR_EDIT */
 
 #ifndef VENDOR_EDIT
 #tengyi.an@tcl.com, 2024/11/25, add for [BUURDB2022-1062].
-key 343     TCL_PREMIER
-key 344     TCL_VKVIDEO
-#endif /* VENDOR_EDIT */
-
-#ifndef VENDOR_EDIT
-#ex_bingling1.chu@tcl.com, 2025/02/07, add for [BUURDB2022-1082].
-key 348     TCL_RF_LINK_OK
-#endif /* VENDOR_EDIT */
-
-#ifndef VENDOR_EDIT
-#tengyi.an@tcl.com, 2024/11/25, add for [BUURDB2022-1062].
-key 346     TCL_TUBI
+#key 343     TCL_PREMIER
+#key 344     TCL_VKVIDEO
 #endif /* VENDOR_EDIT */
 
 #ifndef VENDOR_EDIT
 #tengyi.an@tcl.com, 2024/06/04, add for free satellite.
-key 341     TCL_FREE_SATELLITE
-#endif /* VENDOR_EDIT */
-
-#ifndef VENDOR_EDIT
-#tengyi.an@tcl.com, 2024/02/10, add for [BUURDB2022-1213].
-key 217     SEARCH
+#key 341     TCL_FREE_SATELLITE
 #endif /* VENDOR_EDIT */
 
 #####Watson position 1,11
@@ -241,3 +220,5 @@ key 249     SETTINGS
 key 473     NOTIFICATION     #define KEY_FN_F8 0x1d9 =473
 key 474     PROFILE_SWITCH   #define KEY_FN_F9             0x1da =474
 key 352     BUTTON_16
+
+key 512  MACRO_1  WAKE

@@ -158,16 +158,12 @@ DO_MMP_BUGREPORT()
 
 DO_EXTIN_LSHAL_BUGREPORT()
 {
-    lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpHdmiEdidContent >> $DOMAIN_DISPLAY_DUMP_LOG_DIR/lshal_Extin.log&
-    sleep 1
-    lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpSrcConnectStatus >> $DOMAIN_DISPLAY_DUMP_LOG_DIR/lshal_Extin.log&
-    sleep 1
-    lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpHdmiInfo >> $DOMAIN_DISPLAY_DUMP_LOG_DIR/lshal_Extin.log&
-    sleep 1
-    lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpCaptureInfo >> $DOMAIN_DISPLAY_DUMP_LOG_DIR/lshal_Extin.log&
-    sleep 1
-    lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpHdmiAllm >> $DOMAIN_DISPLAY_DUMP_LOG_DIR/lshal_Extin.log&
-    sleep 1
+    echo -e "${COLOR_GREEN}[AUTOLOG] Doing extin lshal bugreport.${COLOR_REST}\n"
+    if [ "$ANDROID_VERSION" -ge 14 ]; then
+      dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default >> $DOMAIN_DISPLAY_DUMP_LOG_DIR/lshal_Extin.log&
+    else
+      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn >> $DOMAIN_DISPLAY_DUMP_LOG_DIR/lshal_Extin.log&
+    fi
 }
 
 DO_EXTIN_SYSFS_BUGREPORT()
@@ -1039,6 +1035,37 @@ DO_AVD_SYSFS_BUGREPORT()
     echo 0x300F > /sys/devices/platform/mediatek-drm-tv-kms/mtk_dbg/panel_reg_dump
     cat /sys/devices/platform/mediatek-drm-tv-kms/mtk_dbg/panel_reg_dump >> $DOMAIN_DISPLAY_DUMP_LOG_DIR/sysfs_avd.log&
     sleep 1
+}
+DO_AUDIO_BUGREPORT()
+{
+    echo -e "${COLOR_GREEN}$(date) [AUTOLOG] Doing audio bugreport.${COLOR_REST}\n"
+    echo "[AUTOLOG][Audio log dump] Starting ..."
+
+    echo "------ dump policy ------"
+    dumpsys media.audio_policy >> $DOMAIN_AUDIO_DUMP_LOG_DIR/dump_ap.txt&
+
+    echo "------ dump flinger ------"
+    dumpsys media.audio_flinger >> $DOMAIN_AUDIO_DUMP_LOG_DIR/dump_af.txt&
+
+    echo "------ dump audio ------"
+    dumpsys audio >> $DOMAIN_AUDIO_DUMP_LOG_DIR/dump_audio.txt&
+
+    if [ -d /proc/asound/mtktvsndcard ]; then
+        echo "------ dump utopia audio status ------"
+        echo audio_status > /sys/devices/platform/mtk-tv-offload-platform/mtk_dbg/utopia_mdb
+        dmesg | egrep -i '<UTPA_FATAL>' > $DOMAIN_AUDIO_DUMP_LOG_DIR/dump_utopia_audio_status.txt
+
+        cp -f /data/dump_audio_hal* $DOMAIN_AUDIO_DUMP_LOG_DIR/
+    fi
+
+    echo "------ backup audio timecheck data ------"
+    mv -f /mnt/vendor/tmp/apaf/*gz $DOMAIN_AUDIO_DUMP_LOG_DIR/
+    mv -f /mnt/vendor/tmp/apaf/*core $DOMAIN_AUDIO_DUMP_LOG_DIR/
+
+    echo "kill adriver_tool"
+    killall -9 adriver_tool
+
+    echo "[AUTOLOG][Audio log dump] End"
 }
 
 MAIN()

@@ -10,31 +10,36 @@ on fs
       mtk-ab-boot.ko mtk-efuse.ko
     chown root system /proc/efuse
 
-    #care i2c-gpio no dep
-    ##ifdef VENDOR_EDIT
-    #zonghui.tang@tcl.com 20230213 add i2c gpio up earlier
-    write /proc/boottime "insmod fs stage &  i2c-gpio ko[start]"
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules  i2c-gpio.ko
-    write /proc/boottime "insmod fs stage &  i2c-gpio ko[end]"
-    ##endif /* VENDOR_EDIT */
-
 
 on early-boot
+   # insert GKI modules
+    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules \
+      cfg80211.ko mac80211.ko
+
    # insert memory related drivers
    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules \
       ion_cma_heap.ko system_heap.ko mtk_iommu.ko
 
-    # insert audio related drivers
+   ## yuwei1.wang@tcl.com [LINTHYOSU-1290] 2025/5/28, add usb0 net ko for com.tcl.eva
+   # insert GKI modules for usb camera
     exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules \
-       audio-public-if.ko audio-ipauth.ko mtk-tvsnd-soc.ko mtk-tvsnd-dsp-loader.ko
+       r8152.ko usbnet.ko aqc111.ko cdc_ether.ko ax88179_178a.ko
+
+   # insert audio related drivers
+   exec_background  u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules \
+      audio-public-if.ko audio-ipauth.ko mtk-tvsnd-soc.ko mtk-tvsnd-dsp-loader.ko
 
    # insert peripheral drivers
     exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules \
       mt5896-mailbox.ko mt5896_hwspinlock.ko wdt-mt5896.ko mtk-bdma.ko \
       rtc-mt5896.ko mt5896_saradc.ko virtio_rpmsg_bus.ko mtk_pmu_rproc.ko \
-      pwm-mt5896.ko pwmscan-mt5896.ko pwm-mtk-pmu.ko pwm_bl.ko i2c-mt5896.ko \
-      pwmadc-mt5896.ko i2c-dev.ko spidev.ko leds-mtk-irtx.ko leds-gpio.ko leds-breath.ko gpio-mtk-pmu.ko \
-      keypad-mt5896.ko mtk-ir.ko i2c-mt5896-rproc.ko mtk_mic_mute_drv.ko mtk_frc_mcu_rproc.ko ws_tsf.ko
+      pwm-mt5896.ko pwmscan-mt5896.ko pwm-mtk-pmu.ko pwm_bl.ko i2c-mt5896.ko i2c-gpio.ko \
+      pwmadc-mt5896.ko pwmseg-mtktv.ko i2c-dev.ko spidev.ko leds-mtk-irtx.ko leds-gpio.ko leds-breath.ko gpio-mtk-pmu.ko \
+      keypad-mt5896.ko mtk-ir.ko i2c-mt5896-rproc.ko mtk_mic_mute_drv.ko mtk_frc_mcu_rproc.ko \
+      ws_tsf.ko
+
+    # need block run insmod audio driver ko, avoid card num change issue.
+    exec u:r:setup_audio_ko:s0 -- /vendor/bin/sh /vendor/bin/setup_audio_ko.sh
 
     #insert realtime module in the following order
     insmod /vendor/lib/modules/mtk_realtime_producer.ko
@@ -43,11 +48,7 @@ on early-boot
     ## ifdef VENDOR_EDIT
     ## zhipeng5.wei@tcl.com 2023/01/05 add for vrr tcl vdf
     insmod /vendor/lib/modules/tcl_vdf.ko
-    ## set i2c bus rate to 800khz
-    # write /sys/devices/platform/1c644800.I2C_2/clkh_count 5
-    # write /sys/devices/platform/1c644800.I2C_2/clkl_count 4
     ## endif VENDOR EDIT
-
     #insert tcl dcl ko
     insmod /vendor/lib/modules/tdlc.ko
 
@@ -56,7 +57,10 @@ on early-boot
       mtk_hwreg.ko mtk-pqmaputil.ko mtk_xcalg.ko mtk_xcalg3pty.ko mtk_xcalg3pty_hdrvivid.ko  mtk_cus.ko \
       vim2m.ko  mtk_pqu_rproc.ko mtktv-disp-rm.ko mtk_shmctrl.ko \
       mtk-stctrl.ko mtk-caps.ko mtk-pq.ko mtk-srccap.ko spi-mtk-pmu.ko  mtk-pmu-ir.ko btmtk_pmu.ko
-    
+
+    #google issue #419909704 /data/vendor/mediadrm must be created before mediatek-drm-tv.ko is insmodded.
+    mkdir /data/vendor/mediadrm 0770 media mediadrm
+ 
     #insert atsc3 driver
     start  pre_insert_module
 
@@ -75,10 +79,10 @@ on early-boot
     # insert dvb / cfm / dmx driver
     exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules	\
       mtk_dmx.ko
-
+    
     # insert EARC driver
     insmod /vendor/lib/modules/mtk-earc.ko
-
+    
     # insert pnl_cust pmic driver
     exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules \
       pnl_cust.ko
@@ -100,48 +104,34 @@ on early-boot
     exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules \
       mtk-mic-capture.ko
 
-    # insert dvfs driver
-    exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules \
-      mtktv-regulator-mt5876.ko mtktv-thermal.ko mtktv-cpufreq.ko cpu-freq-adapter.ko mtktv-gpu-thermal.ko
+    # insert dvfs driver early
+    start early_insert_dvfs
 
     # insert dramc mediator driver
     exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules \
       mtktv-dramc.ko mtk-mediator.ko
 
     #insert audio driver (can't use modprobe)
-    insmod /vendor/lib/modules/mtk-soc.ko
-    insmod /vendor/lib/modules/snd-coprocessor.ko
-    insmod /vendor/lib/modules/snd-amp-rt9120.ko
-    insmod /vendor/lib/modules/snd-amp-rt9114.ko
-    insmod /vendor/lib/modules/snd-amp-rt9119.ko
-    insmod /vendor/lib/modules/snd-amp-ntp8928.ko
-    insmod /vendor/lib/modules/snd-amp-ad82089.ko
-    insmod /vendor/lib/modules/snd-amp-tas5805.ko
     insmod /vendor/lib/modules/extcon-mtk-headset.ko
-    insmod /vendor/lib/modules/snd-pcm-platform.ko
-    insmod /vendor/lib/modules/snd-machine.ko
     insmod /vendor/lib/modules/snd-aloop.ko
     insmod /vendor/lib/modules/mtk-aloop.ko
     insmod /vendor/lib/modules/mtk-pmu-ir.ko
-    insmod /vendor/lib/modules/mtk-tvsnd-soc.ko
-    insmod /vendor/lib/modules/mtk-tvsnd-platform.ko
-    insmod /vendor/lib/modules/mtk-tvsnd-machine.ko
     insmod /vendor/lib/modules/btmtk_pmu.ko
 
     # insert es buffer mgr for SVP, this ko do not depends on other ko.
     insmod /vendor/lib/modules/mtk-es-buf-mgr.ko
 
+    ## yuwei1.wang@tcl.com [LINTHYOSU-1290] 2025/5/28, add usb0 net ko for com.tcl.eva
+    #for usb camera
+    insmod /vendor/lib/modules/mtktv-vendor-hook.ko
+    insmod /vendor/lib/modules/rndis_host.ko
+
     # insert light sensor driver
     exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules \
       mtk_als.ko mtk_light.ko
 
-    #care i2c-gpio no dep
-    ##ifdef VENDOR_EDIT
-    #zonghui.tang@tcl.com 20230518, for eeprom  node permission
-    chmod 0777 /sys/bus/nvmem/devices/64-00500/nvmem
-    ##endif /* VENDOR_EDIT */
-
-
+    # insert ntfs R/O driver
+    insmod /vendor/lib/modules/ntfs.ko
 
     # inser debug ko
 on early-boot && property:ro.boot.stress=on
@@ -159,17 +149,28 @@ on early-boot && property:ro.vendor.mtk.ltpktf=true
 on early-boot && property:ro.vendor.mtk.tfafuzzer=true
     insmod /vendor/lib/modules/atf_fuzzer.ko
 
+on property:vendor.mtk.audio_ko=1
+    start cpu-audio
+
 on property:sys.boot_completed=1
     start post_insert_module
     start startdelegate-hal-1-0
+    start post_insert_dvfs
 
-##ifdef VENDOR_EDIT
-# yuan3.huang@tcl.com 2024/09/06, for BBC BUG LINTHYOS-50241 sync from bbc branch
-on property:sys.boot_completed=1 && property:persist.odm.tcl.fcm.country=GB && property:ro.boot.product_name=G08_4K_GB
-    exec u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -d /vendor/lib/modules  mtk_and.ko poll_delay=5000 th_eff=1 conf=VizWebView%bbc.iplayer.android=S:R1,iplayer.android%bbc.iplayer.android=S:R1,Chrome_IOThread%bbc.iplayer.android=S:R1,HwBinder%bbc.iplayer.android=S:R1,Chrome_InProcGp%bbc.iplayer.android=S:R1,NetworkService%bbc.iplayer.android=S:N-20,ThreadPoolSingl%bbc.iplayer.android=S:R1,Media%com.google.android.webview:sandboxed_process0:org.chromium.content.app.Sand=S:R1,VideoFrameCompo%com.google.android.webview:sandboxed_process0:org.chromium.content.app.Sand=S:N-20,Chrome_ChildIOT%com.google.android.webview:sandboxed_process0:org.chromium.content.app.Sand=S:N-20
-##endif /* VENDOR_EDIT */
-
+    # post insert kernel driver
 service post_insert_module /vendor/bin/sh /vendor/bin/insert_kernel_drv.sh
+    console
+    oneshot
+    seclabel u:r:mt_insert_kernel_drv:s0
+
+    # early insert dvfs driver
+service early_insert_dvfs /vendor/bin/sh /vendor/bin/insert_dvfs_drv.sh early-boot
+    console
+    oneshot
+    seclabel u:r:mt_insert_kernel_drv:s0
+
+    # post insert dvfs driver
+service post_insert_dvfs /vendor/bin/sh /vendor/bin/insert_dvfs_drv.sh
     console
     oneshot
     seclabel u:r:mt_insert_kernel_drv:s0

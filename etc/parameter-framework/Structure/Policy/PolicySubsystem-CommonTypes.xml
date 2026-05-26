@@ -35,6 +35,7 @@
             <BitParameter Name="stub" Size="1" Pos="30"/>
             <BitParameter Name="hdmi_earc" Size="1" Pos="32"/>
             <BitParameter Name="ble_speaker" Size="1" Pos="33"/>
+            <BitParameter Name="ble_broadcast" Size="1" Pos="34"/>
         </BitParameterBlock>
     </ComponentType>
     <ComponentType Name="InputDevicesMask" Description="64bit representation of devices">

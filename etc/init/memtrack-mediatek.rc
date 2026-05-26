@@ -1,5 +1,4 @@
 service vendor.memtrack-mediatek /vendor/bin/hw/android.hardware.memtrack-service.mediatek
-    capabilities SYS_PTRACE
     class hal
     user system
     group system

@@ -83,7 +83,11 @@ INIT_PLATFORM_CEC_CEC()
       setprop vendor.mtk.tvexoplayer.log all
       setprop vendor.debug.tuner.service.log 1
       # ExternIn HAL log
-      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4
+      if [ "$ANDROID_VERSION" -ge 14 ]; then
+        dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dbglevel 4
+      else
+        lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4
+      fi
       logcat -c;
       logcat -G 64M;
       logcat -v time > /data/mycec.log &
@@ -106,7 +110,11 @@ INIT_PLATFORM_CEC_CEC()
       setprop vendor.mtk.tvexoplayer.log all
       setprop vendor.debug.tuner.service.log 1
       # ExternIn HAL log
-      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4
+      if [ "$ANDROID_VERSION" -ge 14 ]; then
+        dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dbglevel 4
+      else
+        lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4
+      fi
       logcat -v time > /data/mycec.log &
       dumpsys hdmi_control
       dumpsys hdmi_audio
@@ -124,8 +132,13 @@ INIT_PLATFORM_CEC_CEC()
       setprop vendor.mtk.tvexoplayer.log all
       setprop vendor.debug.tuner.service.log 1
       # ExternIn HAL log
-      echo -e "\n lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4" >> $AUTOLOG_LOG_DIR/cec_eARC.log
-      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4 >> $AUTOLOG_LOG_DIR/cec_eARC.log
+      if [ "$ANDROID_VERSION" -ge 14 ]; then
+        echo -e "\n dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dbglevel 4" >> $AUTOLOG_LOG_DIR/cec_eARC.log
+        dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dbglevel 4 >> $AUTOLOG_LOG_DIR/cec_eARC.log
+      else
+        echo -e "\n lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4" >> $AUTOLOG_LOG_DIR/cec_eARC.log
+        lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4 >> $AUTOLOG_LOG_DIR/cec_eARC.log
+      fi
       echo "done....."
     ;;
     "20002") #for autolog v2.0
@@ -139,11 +152,20 @@ INIT_PLATFORM_CEC_CEC()
       settings get Global nrdp_audio_platform_capabilities >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
 
       echo -e "\n dump ExternIn related logs" >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
-      echo "\n lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpHdmiEdidContent" >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
-      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpHdmiEdidContent >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
 
-      echo "\n lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpSadInfo" >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
-      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpSadInfo >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
+      if [ "$ANDROID_VERSION" -ge 14 ]; then
+        echo "\n dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dumpHdmiEdidContent" >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
+        dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dumpHdmiEdidContent
+
+        echo "\n dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dumpSadInfo" >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
+        dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dumpSadInfo
+      else
+        echo "\n lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpHdmiEdidContent" >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
+        lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpHdmiEdidContent >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
+
+        echo "\n lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpSadInfo" >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
+        lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpSadInfo >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
+      fi
 
       echo -e "\n dumpsys hdmi_control" >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
       dumpsys hdmi_control >> $AUTOLOG_LOG_DIR/cec_eARC_bugreport.log
@@ -190,8 +212,13 @@ CLOSE_PLATFORM_CEC_CEC()
     echo -e "settings get Global nrdp_audio_platform_capabilities"
     settings get Global nrdp_audio_platform_capabilities
     echo -e "dump externIn related logs"
-    lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpHdmiEdidContent
-    lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpSadInfo
+    if [ "$ANDROID_VERSION" -ge 14 ]; then
+      dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dumpHdmiEdidContent
+      dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dumpSadInfo
+    else
+      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpHdmiEdidContent
+      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dumpSadInfo
+    fi
     echo -e "dumpsys hdmi_control"
     dumpsys hdmi_control
     echo -e "dumpsys tv_input"

@@ -1,0 +1,5 @@
+component_version=V8-T653T01-VND-V590
+component_build_date=2511142239
+vintf_compatibility_version=0004
+trom_sdk_version=5.14.0
+android_sdk_version=34

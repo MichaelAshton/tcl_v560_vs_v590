@@ -1,4 +1,4 @@
-#line 1 "out/soong/.intermediates/system/sepolicy/vendor_property_contexts/android_common/gen/namespace_checked/vendor/mediatek/tv/system/sepolicy/property_contexts"
+#line 1 "out/soong/.intermediates/system/sepolicy/contexts/vendor_property_contexts/android_common/gen/namespace_checked/vendor/mediatek/tv/system/sepolicy_osv/property_contexts"
 ##########################
 # vendor properties
 #
@@ -31,6 +31,10 @@ persist.vendor.mtk.                         u:object_r:vendor_mtk_default_prop:s
 ro.vendor.mtk.                              u:object_r:vendor_mtk_default_prop:s0
 vendor.mtk.                                 u:object_r:vendor_mtk_default_prop:s0
 vendor.mtk.dtv.pvr.default.secure           u:object_r:vendor_mtk_default_prop:s0
+
+# vendor_mali_default_prop
+ro.vendor.arm.                              u:object_r:vendor_mali_default_prop:s0
+vendor.mali.                                u:object_r:vendor_mali_default_prop:s0
 
 # vendor_nfx_default_prop
 ro.vendor.nrdp.                             u:object_r:vendor_nfx_default_prop:s0
@@ -366,12 +370,12 @@ vendor.usb.latency                                      u:object_r:vendor_usb_pr
 
 # vendor_mtk_tis_prop
 vendor.mtk.tis.                                         u:object_r:vendor_mtk_tis_prop:s0
-#line 1 "out/soong/.intermediates/system/sepolicy/vendor_property_contexts/android_common/gen/namespace_checked/vendor/tcl/device/common/sepolicy/property_contexts"
-# ifndef VENDOR_EDIT
-# yulong8.zhang@tcl.com, 2022/9/6, add for platform name
-#ro.product.platform_name  u:object_r:log_prop:s0
-#endif /* VENDOR_EDIT */
 
+# vendor_playfi_default_prop
+ro.vendor.playfi.                                       u:object_r:vendor_playfi_default_prop:s0
+#line 1 "out/soong/.intermediates/system/sepolicy/contexts/vendor_property_contexts/android_common/gen/newline"
+
+#line 1 "out/soong/.intermediates/system/sepolicy/contexts/vendor_property_contexts/android_common/gen/namespace_checked/vendor/tcl/sepolicy/vendor/common/property_contexts"
 # ifndef VENDOR_EDIT
 # kaixuan.ning@tcl.com, 2023/1/3, add for prop rules
 ro.odm.tcl. u:object_r:vendor_tcl_platform_prop:s0
@@ -383,7 +387,44 @@ odm.tcl.    u:object_r:vendor_tcl_platform_prop:s0
 odm.tcl.factory.    u:object_r:vendor_factory_prop:s0
 #endif /* VENDOR_EDIT */
 
+ro.odm.tcl.tvinput.tiftype u:object_r:vendor_tvinput_prop:s0
+
 # ifdef VENDOR_EDIT
 # weijian2.zhong@tcl.com, 2023/05/06, add for global mic.
 odm.tcl.micmanager.enable        u:object_r:vendor_tcl_platform_prop:s0
 # endif /* VENDOR_EDIT */
+
+# ifdef VENDOR_EDIT
+# ming20.zhou@tcl.com, 2024/08/26, add for dybridge && tracker feature.
+ro.odm.feature.dybridge_enable  u:object_r:vendor_dybridge_feature_prop:s0
+ro.odm.feature.event_tracker u:object_r:vendor_tracker_feature_prop:s0
+# endif /* VENDOR_EDIT */
+
+#ifdef VENDOR_EDIT
+# ziqian1.liu@tcl.com, 2024/06/28, add for tlog 2.0
+ro.odm.feature.tlog2_limit  u:object_r:vendor_tlog_feature_prop:s0
+# Begin added by bo28.zhou@tcl.com 2024.06.16 for ux priority.
+persist.vendor.ipel.bitmapux.enable u:object_r:vendor_ipel_bitmapux_prop:s0
+persist.vendor.ipel.Engine.priority u:object_r:vendor_ipel_priority_prop:s0 
+# End added by bo28.zhou@tcl.com 2024.06.16 for ux priority.
+#endif /* VENDOR_EDIT */
+
+# ifdef VENDOR_EDIT
+# yifan5.lin@tcl.com, 2025/07/04, [LINTHYOSU-16065] for wifi module name
+persist.vendor.tcl.wlan.device       u:object_r:vendor_tcl_wifi_prop:s0
+# endif VENDOR_EDIT
+#line 1 "out/soong/.intermediates/system/sepolicy/contexts/vendor_property_contexts/android_common/gen/newline"
+
+#line 1 "out/soong/.intermediates/system/sepolicy/contexts/vendor_property_contexts/android_common/gen/namespace_checked/vendor/tcl/sepolicy/vendor/mt9653/property_contexts"
+# ifndef VENDOR_EDIT
+# jun8.hou@tcl.com, 2025/4/17, add for hal sensor (mmw) sub device prop
+odm.tcl.mmw. u:object_r:vendor_tcl_mmw_prop:s0
+#endif /* VENDOR_EDIT */
+#line 1 "out/soong/.intermediates/system/sepolicy/contexts/vendor_property_contexts/android_common/gen/newline"
+
+#line 1 "out/soong/.intermediates/system/sepolicy/contexts/vendor_property_contexts/android_common/gen/namespace_checked/system/sepolicy/reqd_mask/property_contexts"
+# empty property_contexts file - this file is used to generate an empty
+# non-platform property context for devices without any property_contexts
+# customizations.
+#line 1 "out/soong/.intermediates/system/sepolicy/contexts/vendor_property_contexts/android_common/gen/newline"
+

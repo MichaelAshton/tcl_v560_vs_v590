@@ -8,7 +8,11 @@ disp_log_open()
     LOGCAT_LOG_FP="$(GenLogPath "logcat.log")"
     echo "LOGCAT_LOG_FP=$LOGCAT_LOG_FP"
     echo "Start to enable disp loglevel..."
-    lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4
+    if [ "$ANDROID_VERSION" -ge 14 ]; then
+      dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dbglevel 4
+    else
+      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4
+    fi
     setprop vendor.mtk.tvexoplayer.log all
     setprop vendor.mtk.pqhal.debuglevel 2
     setprop vendor.mtk.mipq.debuglevel 40
@@ -30,7 +34,11 @@ disp_log_open()
 disp_log_close()
 {
     echo "Close to dump disp log..."
-    lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 4
+    if [ "$ANDROID_VERSION" -ge 14 ]; then
+      dumpsys vendor.mediatek.hardware.ExternIn.IExternIn/default --dbglevel 2
+    else
+      lshal debug vendor.mediatek.hardware.ExternIn@1.0::IExternIn/ExternIn --dbglevel 2
+    fi
     setprop vendor.mtk.tvexoplayer.log info
     setprop vendor.mtk.pqhal.debuglevel 0
     setprop vendor.mtk.mipq.debuglevel 0

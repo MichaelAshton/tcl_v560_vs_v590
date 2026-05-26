@@ -149,17 +149,18 @@ disp_log_open()
 
     pattern="vip in"
     echo "Step 4 Invoke pattern_vip_in..."
-    echo window=0 enable=1 type=2 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_vip_in
+    echo window=0 enable=1 type=2 force_timing=1 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_vip_in
+	echo window=0 enable=1 type=2 force_timing=1 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_vip_in
     while :
     do
         rst1=$(IsPatternQuestion $ACT_LOG_FP)
         if [ "${rst1}" == "y" ]; then
-            echo window=0 enable=0 type=2 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_vip_in
+            echo window=0 enable=0 type=2 force_timing=0 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_vip_in
             echo "Move to next stage.... "
             break
         elif [ "${rst1}" == "n" ]; then
             Pattern_Dump
-            echo window=0 enable=0 type=2 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_vip_in
+            echo window=0 enable=0 type=2 force_timing=0 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_vip_in
             echo "=================================================================="
             echo "This problem might belong to PQ path."
             echo "=================================================================="
@@ -169,17 +170,17 @@ disp_log_open()
     done
     pattern="di"
     echo "Step 5 Invoke pattern_di"
-    echo window=0 enable=1 type=2 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_di
+    echo window=0 enable=1 type=2 force_timing=1 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_di
     while :
     do
         rst1=$(IsPatternQuestion $ACT_LOG_FP)
         if [ "${rst1}" == "y" ]; then
-            echo window=0 enable=0 type=2 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_di
+            echo window=0 enable=0 type=2 force_timing=0 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_di
             echo "Move to next stage.... "
             break
         elif [ "${rst1}" == "n" ]; then
             Pattern_Dump
-            echo window=0 enable=0 type=2 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_di
+            echo window=0 enable=0 type=2 force_timing=0 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_di
             echo "=================================================================="
             echo "This problem might belong to PQ path."
             echo "=================================================================="
@@ -189,17 +190,17 @@ disp_log_open()
     done
     pattern="ip2"
     echo "Step 6 Invoke pattern_ip2..."
-    echo window=0 enable=1 type=2 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_ip2
+    echo window=0 enable=1 type=2 force_timing=1 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_ip2
     while :
     do
         rst1=$(IsPatternQuestion $ACT_LOG_FP)
         if [ "${rst1}" == "y" ]; then
-            echo window=0 enable=0 type=2 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_ip2
+            echo window=0 enable=0 type=2 force_timing=0 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_ip2
             echo "Move to next stage.... "
             break
         elif [ "${rst1}" == "n" ]; then
             Pattern_Dump
-            echo window=0 enable=0 type=2 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_ip2
+            echo window=0 enable=0 type=2 force_timing=0 > /sys/devices/platform/mtk-pq/mtk_dbg/pattern_ip2
             echo "=================================================================="
             echo "This problem might belong to PQ path."
             echo "=================================================================="

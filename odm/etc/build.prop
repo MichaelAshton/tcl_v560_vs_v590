@@ -7,21 +7,25 @@ ro.product.odm.device=G08
 ro.product.odm.manufacturer=TCL
 ro.product.odm.model=Smart TV Pro
 ro.product.odm.name=G08_4K_GB
+ro.product.model_for_attestation=Smart TV Pro
+ro.product.brand_for_attestation=TCL
+ro.product.name_for_attestation=G08_4K_GB
+ro.product.device_for_attestation=G08
+ro.product.manufacturer_for_attestation=TCL
 ro.odm.product.cpu.abilist=armeabi-v7a,armeabi
 ro.odm.product.cpu.abilist32=armeabi-v7a,armeabi
 ro.odm.product.cpu.abilist64=
-ro.odm.nrdp.oemmodel=
-ro.odm.build.date=Thu Oct 16 04:57:25 CST 2025
-ro.odm.build.date.utc=1760561845
-ro.odm.build.id=STT2.221228.001
+ro.odm.build.date=Fri Nov 14 23:00:35 CST 2025
+ro.odm.build.date.utc=1763132435
+ro.odm.build.id=UTT2.250416.001
 ro.odm.build.tags=release-keys
 ro.odm.build.type=user
-ro.odm.build.version.incremental=AS36
-ro.odm.build.version.release=12
-ro.odm.build.version.release_or_codename=12
-ro.odm.build.version.sdk=31
+ro.odm.build.version.incremental=AU01
+ro.odm.build.version.release=14
+ro.odm.build.version.release_or_codename=14
+ro.odm.build.version.sdk=34
 ####################################
-# from device/tcl/tcl9618///common/odm/odm.prop
+# from device/tcl/tcl9618_osv///common/odm/odm.prop
 ####################################
 ro.product.property_source_order=odm,product,vendor,system_ext,system
 import /odm/etc/build_${ro.boot.vendor.cf.hardware}.prop
@@ -31,6 +35,4 @@ import /odm/etc/build_${ro.boot.vendor.cf.hardware}.prop
 ####################################
 # from variable PRODUCT_ODM_PROPERTIES
 ####################################
-# Auto-added by post_process_props.py
-persist.sys.usb.config=none
 # end of file

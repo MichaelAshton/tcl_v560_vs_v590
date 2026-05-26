@@ -9,7 +9,7 @@ echo "DUMP_AF_FP=$DUMP_AF_FP"
 DUMP_AUDIO_FP="$(GenLogPath "dump_audio.txt")"
 echo "DUMP_AUDIO_FP=$DUMP_AUDIO_FP"
 
-APAF_ROOT_FP="/data/vendor/tmp/apaf"
+APAF_ROOT_FP="/mnt/vendor/tmp/apaf"
 
 IsDumpSysQuestion()
 {

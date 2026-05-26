@@ -407,7 +407,7 @@
         }
     },
     "Domain_HWC_Path": {
-        "_description": "For HWC path : 1*VsyncThread + 3*CmdThread ",
+        "_description": "For HWC path : 1*VsyncThread + 1*DisplayThread + 2*CmdThread ",
         "_description": "Util equal to 0 means there is no budget limitation in the domain",
         "_description": "if Util is equal 0, support schedule RR policy only, not support schedule Deadline policy",
         "_description": "if Util is equal 0, use the default cpuset setting",
@@ -417,6 +417,11 @@
             "_description": "HWC, osd, Vsync Thread, CPU max = 1%, Util = 1800 * 6.56 * 1.0% = 118",
             "PerThreadUtil": 0,
             "RT_Priority": 30
+        },
+        "Class_HWC_DisplayThread": {
+            "_description": "HWC, osd, Display Thread, CPU max = 2%, Util = 1530 * 2.71 * 2% = 83",
+            "PerThreadUtil": 0,
+            "RT_Priority": 50
         },
         "Class_HWC_CmdThread": {
             "_description": "HWC, osd, Command Thread, CPU max = 3%, Util = 1800 * 6.56 * 3.0% = 354",

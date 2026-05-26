@@ -87,14 +87,21 @@
         },
         {
             "input-src": "B2R",
-            "panel-group": "0",
+            "panel-group": "0, 2",
             "display-mode": "legacy",
             "scene": "GAME, GAME_CROP",
             "memc-path": "false"
         },
         {
             "input-src": "B2R",
-            "panel-group": "0, 1",
+            "panel-group": "0, 1, 2",
+            "display-mode": "legacy",
+            "scene": "SLICED_GAME",
+            "memc-path": "false"
+        },
+        {
+            "input-src": "B2R",
+            "panel-group": "0, 1, 2",
             "display-mode": "legacy",
             "scene": "HFR",
             "memc-path": "false"

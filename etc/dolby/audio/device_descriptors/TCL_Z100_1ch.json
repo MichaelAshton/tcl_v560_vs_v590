@@ -1,635 +1,164 @@
-{"device_processing_mode": "internal"
-,"identifier": "TCL_Z1000_CES25_1RO"
-,"mapping":
-  {"latencies":
-    {"playback_latency": 0.00
-    ,"recording_latency": -0.000000
-    }
-  ,"subwoofer": false
-  }
-,"render_outputs":
-  [
-    {"direction_x": 1.000000
-    ,"direction_y": 0.000000
-    ,"direction_z": 0.000000
-    ,"invert_polarity": false
-    ,"max_hz": 20000.000000
-    ,"min_hz": 55.000000
-    ,"offset_x": 0.000000
-    ,"offset_y": 0.000000
-    ,"render_output_processing_params":
-      {"latency_samples": 0
-      ,"num_dests": 1
-      ,"operations":
-        [
-          {"bin_start": 0
-          ,"coefs_q15":
-            [11552
-            ,1523
-            ,-5181
-            ,1004
-            ,0
-            ,0
-            ,13948
-            ,1408
-            ,-1032
-            ,3405
-            ,-1425
-            ,-2164
-            ,12031
-            ,-4171
-            ,5846
-            ,-5478
-            ,0
-            ,0
-            ,13806
-            ,347
-            ,-1131
-            ,-2306
-            ,-2214
-            ,3796
-            ,14863
-            ,-2735
-            ,7177
-            ,2024
-            ,4983
-            ,-1884
-            ,15107
-            ,31
-            ,1730
-            ,-2148
-            ,632
-            ,-956
-            ,15032
-            ,-168
-            ,1968
-            ,-1915
-            ,770
-            ,-938
-            ,15227
-            ,-651
-            ,1529
-            ,-608
-            ,574
-            ,-59
-            ,15279
-            ,-1160
-            ,1001
-            ,233
-            ,157
-            ,243
-            ,15245
-            ,-979
-            ,1488
-            ,-314
-            ,671
-            ,151
-            ,14798
-            ,-1712
-            ,-60
-            ,1019
-            ,-191
-            ,-178
-            ,14877
-            ,-1889
-            ,47
-            ,701
-            ,-213
-            ,-36
-            ,14371
-            ,-2863
-            ,-115
-            ,-1086
-            ,-412
-            ,633
-            ,14158
-            ,-2122
-            ,-1112
-            ,89
-            ,221
-            ,178
-            ,13457
-            ,-2353
-            ,-418
-            ,-1163
-            ,-296
-            ,-95
-            ,12667
-            ,-2762
-            ,772
-            ,-66
-            ,62
-            ,314
-            ,12196
-            ,-2670
-            ,1227
-            ,127
-            ,46
-            ,416
-            ,10428
-            ,-1969
-            ,-1490
-            ,621
-            ,325
-            ,422
-            ,9050
-            ,-528
-            ,1162
-            ,-1634
-            ,576
-            ,247
-            ,8298
-            ,1308
-            ,-72
-            ,2104
-            ,643
-            ,27
-            ,8165
-            ,3190
-            ,-840
-            ,-1580
-            ,553
-            ,-175
-            ,8514
-            ,4892
-            ,1062
-            ,865
-            ,362
-            ,-295
-            ,9169
-            ,6322
-            ,-960
-            ,-409
-            ,200
-            ,-306
-            ,9983
-            ,7484
-            ,803
-            ,169
-            ,100
-            ,-273
-            ,10865
-            ,8420
-            ,-666
-            ,-44
-            ,44
-            ,-234
-            ,11769
-            ,9175
-            ,560
-            ,-23
-            ,12
-            ,-201
-            ,12671
-            ,9786
-            ,-479
-            ,61
-            ,-7
-            ,-173
-            ,13560
-            ,10279
-            ,416
-            ,-84
-            ,-19
-            ,-152
-            ,14431
-            ,10675
-            ,-366
-            ,99
-            ,-27
-            ,-134
-            ,15283
-            ,10986
-            ,325
-            ,-109
-            ,-32
-            ,-119
-            ,16113
-            ,11224
-            ,-291
-            ,115
-            ,-36
-            ,-107
-            ,16920
-            ,11395
-            ,262
-            ,-120
-            ,-39
-            ,-97
-            ,17702
-            ,11508
-            ,-237
-            ,123
-            ,-41
-            ,-87
-            ,18458
-            ,11566
-            ,215
-            ,-125
-            ,-42
-            ,-79
-            ,19186
-            ,11576
-            ,-195
-            ,125
-            ,-43
-            ,-72
-            ,19886
-            ,11543
-            ,178
-            ,-125
-            ,-43
-            ,-66
-            ,20557
-            ,11472
-            ,-162
-            ,125
-            ,-43
-            ,-60
-            ,21197
-            ,11365
-            ,148
-            ,-123
-            ,-43
-            ,-55
-            ,21808
-            ,11229
-            ,-135
-            ,122
-            ,-43
-            ,-50
-            ,22389
-            ,11066
-            ,124
-            ,-120
-            ,-42
-            ,-46
-            ,22941
-            ,10880
-            ,-113
-            ,118
-            ,-42
-            ,-42
-            ,23464
-            ,10674
-            ,104
-            ,-115
-            ,-41
-            ,-39
-            ,23959
-            ,10451
-            ,-96
-            ,113
-            ,-40
-            ,-35
-            ,24428
-            ,10214
-            ,88
-            ,-110
-            ,-39
-            ,-33
-            ,24871
-            ,9964
-            ,-81
-            ,108
-            ,-39
-            ,-30
-            ,25288
-            ,9704
-            ,75
-            ,-106
-            ,-38
-            ,-28
-            ,25683
-            ,9435
-            ,-69
-            ,103
-            ,-37
-            ,-26
-            ,26055
-            ,9159
-            ,64
-            ,-101
-            ,-36
-            ,-24
-            ,26406
-            ,8878
-            ,-59
-            ,99
-            ,-35
-            ,-22
-            ,26736
-            ,8591
-            ,55
-            ,-96
-            ,-35
-            ,-20
-            ,27048
-            ,8301
-            ,-51
-            ,94
-            ,-34
-            ,-19
-            ,27342
-            ,8008
-            ,48
-            ,-92
-            ,-33
-            ,-18
-            ,27619
-            ,7713
-            ,-45
-            ,90
-            ,-33
-            ,-16
-            ,27880
-            ,7416
-            ,42
-            ,-89
-            ,-32
-            ,-15
-            ,28126
-            ,7117
-            ,-39
-            ,87
-            ,-31
-            ,-14
-            ,28358
-            ,6818
-            ,36
-            ,-85
-            ,-31
-            ,-13
-            ,28576
-            ,6518
-            ,-34
-            ,84
-            ,-30
-            ,-13
-            ,28782
-            ,6217
-            ,32
-            ,-83
-            ,-30
-            ,-12
-            ,28976
-            ,5916
-            ,-30
-            ,81
-            ,-29
-            ,-11
-            ,29159
-            ,5615
-            ,28
-            ,-80
-            ,-29
-            ,-10
-            ,29332
-            ,5313
-            ,-27
-            ,79
-            ,-29
-            ,-10
-            ,29494
-            ,5011
-            ,25
-            ,-78
-            ,-28
-            ,-9
-            ,29647
-            ,4708
-            ,-24
-            ,78
-            ,-28
-            ,-9
-            ,29791
-            ,4405
-            ,22
-            ,-77
-            ,-28
-            ,-8
-            ,29926
-            ,4101
-            ,-21
-            ,76
-            ,-28
-            ,-8
-            ,30053
-            ,3797
-            ,20
-            ,-76
-            ,-27
-            ,-7
-            ,30173
-            ,3491
-            ,-19
-            ,76
-            ,-27
-            ,-7
-            ,30285
-            ,3183
-            ,18
-            ,-75
-            ,-27
-            ,-7
-            ,30390
-            ,2873
-            ,-17
-            ,75
-            ,-27
-            ,-6
-            ,30488
-            ,2561
-            ,16
-            ,-76
-            ,-27
-            ,-6
-            ,30579
-            ,2245
-            ,-15
-            ,76
-            ,-28
-            ,-6
-            ,30664
-            ,1925
-            ,15
-            ,-77
-            ,-28
-            ,-5
-            ,30742
-            ,1601
-            ,-14
-            ,77
-            ,-28
-            ,-5
-            ,30814
-            ,1269
-            ,13
-            ,-79
-            ,-29
-            ,-5
-            ,30879
-            ,929
-            ,-13
-            ,81
-            ,-29
-            ,-5
-            ,30937
-            ,576
-            ,12
-            ,-84
-            ,-31
-            ,-4
-            ,30980
-            ,197
-            ,-12
-            ,95
-            ,-35
-            ,-3
-            ]
-          ,"dest": 0
-          ,"headroom": 2
-          ,"scale": 1
-          ,"source": -1
-          ,"store": true
-          ,"type": "1x1 sbf 0z 2p"
-          }
-        ]
-      ,"operations_response_approximate":
-        [-0.257376
-        ,0.270423
-        ,1.148213
-        ,0.387689
-        ,-0.182782
-        ,-0.375665
-        ,-0.702175
-        ,-1.109066
-        ,-1.699295
-        ,-3.057442
-        ,-4.782657
-        ,-4.028637
-        ,-1.940936
-        ,0.093095
-        ,1.420679
-        ,2.628014
-        ,3.762514
-        ,4.438450
-        ,4.964679
-        ,5.574340
-        ]
-      ,"regulator":
-        {"overdrive": 0.000000
-        ,"relaxation_amount": 9.000000
-        ,"timbre_preservation_amount": 1.000000
-        ,"tuning":
-          [
-            {"high_threshold": -12.000000
-            ,"isolated": true
-            ,"low_threshold": -24.000000
-            }
-          ,
-            {"high_threshold": -8.000000
-            ,"isolated": true
-            ,"low_threshold": -20.000000
-            }
-          ,
-            {"high_threshold": -8.000000
-            ,"isolated": true
-            ,"low_threshold": -20.000000
-            }
-          ,
-            {"high_threshold": -13.000000
-            ,"isolated": false
-            ,"low_threshold": -25.000000
-            }
-          ,
-            {"high_threshold": -13.000000
-            ,"isolated": false
-            ,"low_threshold": -25.000000
-            }
-          ,
-            {"high_threshold": -13.000000
-            ,"isolated": false
-            ,"low_threshold": -25.000000
-            }
-          ,
-            {"high_threshold": -13.000000
-            ,"isolated": false
-            ,"low_threshold": -25.000000
-            }
-          ,
-            {"high_threshold": -13.000000
-            ,"isolated": false
-            ,"low_threshold": -25.000000
-            }
-          ,
-            {"high_threshold": -13.000000
-            ,"isolated": false
-            ,"low_threshold": -25.000000
-            }
-          ,
-            {"high_threshold": -13.000000
-            ,"isolated": false
-            ,"low_threshold": -25.000000
-            }
-          ,
-            {"high_threshold": -14.000000
-            ,"isolated": false
-            ,"low_threshold": -26.000000
-            }
-          ,
-            {"high_threshold": -15.000000
-            ,"isolated": false
-            ,"low_threshold": -27.000000
-            }
-          ,
-            {"high_threshold": -13.000000
-            ,"isolated": false
-            ,"low_threshold": -25.000000
-            }
-          ,
-            {"high_threshold": -15.000000
-            ,"isolated": false
-            ,"low_threshold": -27.000000
-            }
-          ,
-            {"high_threshold": -16.000000
-            ,"isolated": false
-            ,"low_threshold": -28.000000
-            }
-          ,
-            {"high_threshold": -16.000000
-            ,"isolated": false
-            ,"low_threshold": -28.000000
-            }
-          ,
-            {"high_threshold": -15.000000
-            ,"isolated": false
-            ,"low_threshold": -27.000000
-            }
-          ,
-            {"high_threshold": -15.000000
-            ,"isolated": false
-            ,"low_threshold": -27.000000
-            }
-          ,
-            {"high_threshold": -16.000000
-            ,"isolated": false
-            ,"low_threshold": -28.000000
-            }
-          ,
-            {"high_threshold": -15.000000
-            ,"isolated": false
-            ,"low_threshold": -27.000000
-            }
-          ]
+{
+    "type": "device render descriptor v1",
+    "identifier": "TCLZ100_1ch",
+    "mapping": {
+        "latencies": {
+            "playback_latency": 0.0032352941176471
         }
-      }
-    ,"used_in_solo": true
-    }
-  ]
-,"sensitivity": 86.900000
-,"type": "device render descriptor v1"
-,"version_major": 1
-,"version_minor": 1
+    },
+    "sensitivity": 58.2,
+    "device_processing_mode": "internal",
+    "render_outputs": [
+        {
+            "offset_x": 0.05,
+            "offset_y": 0.0,
+            "direction_x": 1.0,
+            "direction_y": 0.0,
+            "direction_z": 0.0,
+            "min_hz": 120.0,
+            "max_hz": 20000.0,
+            "used_in_solo": true,
+            "render_output_processing_params": {
+                "num_dests": 1,
+                "operations_response_approximate": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "operations": [
+                    {
+                        "type": "1x1 gain",
+                        "store": true,
+                        "source": -1,
+                        "gain_q14": 16384,
+                        "dest": 0
+                    }
+                ],
+                "regulator": {
+                    "timbre_preservation_amount": 1.0,
+                    "relaxation_amount": 9.0,
+                    "overdrive": 0.0,
+                    "tuning": [
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": true
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": true
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": true
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": true
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": true
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": true
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        },
+                        {
+                            "low_threshold": 0.0,
+                            "high_threshold": 12.0,
+                            "isolated": false
+                        }
+                    ]
+                }
+            }
+        }
+    ]
 }

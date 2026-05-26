@@ -135,7 +135,7 @@
     </reference>
     <reference name="DTV">
     <!-- Default DTV reference Volume Curve -->
-        <point>0,-11500</point>
+        <point>0,-75800</point>
         <point>1,-5900</point>
         <point>2,-5600</point>
         <point>3,-5300</point>
@@ -239,7 +239,7 @@
     </reference>
     <reference name="ATV">
     <!-- Default ATV reference Volume Curve -->
-        <point>0,-11500</point>
+        <point>0,-75800</point>
         <point>1,-5900</point>
         <point>2,-5600</point>
         <point>3,-5300</point>
@@ -343,7 +343,7 @@
     </reference>
     <reference name="HDMI">
     <!-- Default HDMI reference Volume Curve -->
-        <point>0,-11500</point>
+        <point>0,-75800</point>
         <point>1,-5900</point>
         <point>2,-5600</point>
         <point>3,-5300</point>
@@ -447,7 +447,7 @@
     </reference>
     <reference name="CVBS">
     <!-- Default CVBS reference Volume Curve -->
-        <point>0,-11500</point>
+        <point>0,-75800</point>
         <point>1,-5900</point>
         <point>2,-5600</point>
         <point>3,-5300</point>
@@ -551,7 +551,7 @@
     </reference>
     <reference name="MM">
     <!-- Default Media reference Volume Curve -->
-        <point>0,-11500</point>
+        <point>0,-75800</point>
         <point>1,-5900</point>
         <point>2,-5600</point>
         <point>3,-5300</point>

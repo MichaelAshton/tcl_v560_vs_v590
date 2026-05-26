@@ -8,7 +8,7 @@
 
     grep -q Support_Demod=ISDBS3 /proc/cmdline
     if [ $? -eq 0 ];then
-       modprobe -d /vendor/lib/modules/ cxd2857.ko pj593.ko
+       modprobe -d /vendor/lib/modules/ cxd2857.ko pj593.ko mtk_sc.ko
     fi
 
     grep -q Support_Demod=0 /proc/cmdline
